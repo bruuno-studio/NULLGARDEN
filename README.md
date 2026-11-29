@@ -18,6 +18,11 @@
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## Wiring Diagram (correct orientation)
 
 The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate reference.
@@ -39,6 +44,11 @@ The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate r
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
 
 ## Table of Contents
 
@@ -78,6 +88,11 @@ The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate r
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## Overview
 
 NULLGARDEN is a long‑running artificial‑civilization experiment that lives inside a 320×240 TFT display. The simulation runs autonomously 24/7, reacting to real‑world light via an ambient LDR and signalling status with a rear RGB LED.
@@ -99,6 +114,11 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
 
 ## Features
 
@@ -136,6 +156,11 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
 
 ```mermaid
 flowchart TD
@@ -288,6 +313,11 @@ flowchart TD
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## Hardware Setup
 
 | Component | Pin | Description |
@@ -305,7 +335,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -319,7 +354,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -333,7 +373,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*--|---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+--|---
 
 ## Screenshots
 
@@ -347,7 +392,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*--|---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+--|---
 
 ## Screenshots
 
@@ -361,7 +411,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -375,7 +430,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -389,7 +449,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -403,7 +468,12 @@ flowchart TD
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*-|
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+-|
 | **Display (ILI9341 / ST7789)** | SPI: MOSI=23, MISO=19, SCLK=18, CS=5, DC=2, RESET=4 | 320×240, 16‑bit colour via LovyanGFX. |
 | **Touch (XPT2046)** | SPI2: MOSI=32, MISO=39, SCLK=25, CS=33, IRQ=36 | Calibrated 4‑corner routine persisted in NVS. |
 | **Backlight PWM** | GPIO 21 | Auto‑dim, shuts‑off after idle timeout. |
@@ -429,6 +499,11 @@ flowchart TD
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
 
 ## Configuration
 
@@ -457,6 +532,11 @@ Configuration is exposed via the HTTP API `GET /api/config` and can be updated w
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## Web Dashboard & API
 
 The built‑in web server runs on core 0 and serves two main resources:
@@ -481,7 +561,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -495,7 +580,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*--|---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+--|---
 
 ## Screenshots
 
@@ -509,7 +599,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -523,7 +618,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*|---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+|---
 
 ## Screenshots
 
@@ -537,7 +637,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -551,7 +656,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -565,7 +675,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*---
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+---
 
 ## Screenshots
 
@@ -579,7 +694,12 @@ The built‑in web server runs on core 0 and serves two main resources:
 *Detail view of a creature and its attributes.*
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*-|
+*Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+-|
 | `GET` | `/api/state` | Returns the full world state (JSON). |
 | `GET` | `/api/tribes` | List of tribes with diplomacy scores. |
 | `POST` | `/api/cmd` | Execute a **God‑Power** command. JSON body: `{ "cmd": "smite", "target": "tribe_id" }`. |
@@ -604,6 +724,11 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
 
 ## Simulation Mechanics
 
@@ -658,6 +783,11 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## User Interface
 
 - **Top telemetry bar** – sector ID, era badge, population count, awareness bar, Wi‑Fi/SD status icons.
@@ -688,6 +818,11 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## Saving & Persistence
 
 - **LittleFS** – active world autosave every 30 seconds; three quick‑save slots are exposed in the UI.
@@ -711,6 +846,11 @@ When flashing a new firmware version, the **NVS block** is retained, so your sav
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
 
 ## Philosophical Overview of the Simulation Algorithm
 
@@ -753,6 +893,11 @@ The simulation is therefore a sandbox for philosophical experiments: the same de
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## Contributing
 
 Contributions are welcome! Please follow these steps:
@@ -780,6 +925,11 @@ The repository includes a **GitHub Actions** workflow that runs the build and va
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
+
 ## License
 
 This project is released under the **MIT License**. See the `LICENSE` file for details.
@@ -799,5 +949,10 @@ This project is released under the **MIT License**. See the `LICENSE` file for d
 
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
+
+![New Screenshot](assets/media_1795994297129_6035e34d.png)
+*Additional illustration of the simulation.*
+
+
 
 *Enjoy building your own tiny civilization on a cheap yellow display!*
