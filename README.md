@@ -4,6 +4,20 @@
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## Wiring Diagram (correct orientation)
 
 The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate reference.
@@ -11,6 +25,20 @@ The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate r
 ![Wiring diagram](wiring_diagram.png)
 
 ---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
 
 ## Table of Contents
 
@@ -36,6 +64,20 @@ The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate r
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## Overview
 
 NULLGARDEN is a long‑running artificial‑civilization experiment that lives inside a 320×240 TFT display. The simulation runs autonomously 24/7, reacting to real‑world light via an ambient LDR and signalling status with a rear RGB LED.
@@ -43,6 +85,20 @@ NULLGARDEN is a long‑running artificial‑civilization experiment that lives i
 The device boots into a vibrant 16‑bit pixel‑art world divided into nine sectors. Each sector evolves independently but shares a global timeline. The world persists across power cycles via LittleFS, a MicroSD card, and ESP‑32 NVS meta‑memory.
 
 ---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
 
 ## Features
 
@@ -66,6 +122,20 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 - **Zoom / Pan** – map can be zoomed in/out for macro‑view.
 
 ---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
 
 ```mermaid
 flowchart TD
@@ -204,10 +274,136 @@ flowchart TD
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## Hardware Setup
 
 | Component | Pin | Description |
-|-----------|-----|-------------|
+|---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*--|---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*--|---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*-|
 | **Display (ILI9341 / ST7789)** | SPI: MOSI=23, MISO=19, SCLK=18, CS=5, DC=2, RESET=4 | 320×240, 16‑bit colour via LovyanGFX. |
 | **Touch (XPT2046)** | SPI2: MOSI=32, MISO=39, SCLK=25, CS=33, IRQ=36 | Calibrated 4‑corner routine persisted in NVS. |
 | **Backlight PWM** | GPIO 21 | Auto‑dim, shuts‑off after idle timeout. |
@@ -219,6 +415,20 @@ flowchart TD
 > **NOTE**: The board has both a **USB‑C** and a **micro‑USB** connector. Either can be used for power and flashing.
 
 ---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
 
 ## Configuration
 
@@ -233,6 +443,20 @@ Configuration is exposed via the HTTP API `GET /api/config` and can be updated w
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## Web Dashboard & API
 
 The built‑in web server runs on core 0 and serves two main resources:
@@ -243,7 +467,119 @@ The built‑in web server runs on core 0 and serves two main resources:
 ### Important End‑points
 
 | Method | Path | Description |
-|--------|------|-------------|
+|---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*--|---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*|---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*-|
 | `GET` | `/api/state` | Returns the full world state (JSON). |
 | `GET` | `/api/tribes` | List of tribes with diplomacy scores. |
 | `POST` | `/api/cmd` | Execute a **God‑Power** command. JSON body: `{ "cmd": "smite", "target": "tribe_id" }`. |
@@ -254,6 +590,20 @@ The built‑in web server runs on core 0 and serves two main resources:
 The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updates (tile changes, entity actions) at ~30 Hz.
 
 ---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
 
 ## Simulation Mechanics
 
@@ -294,6 +644,20 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## User Interface
 
 - **Top telemetry bar** – sector ID, era badge, population count, awareness bar, Wi‑Fi/SD status icons.
@@ -310,6 +674,20 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## Saving & Persistence
 
 - **LittleFS** – active world autosave every 30 seconds; three quick‑save slots are exposed in the UI.
@@ -319,6 +697,20 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 When flashing a new firmware version, the **NVS block** is retained, so your saves and configuration survive upgrades.
 
 ---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
 
 ## Philosophical Overview of the Simulation Algorithm
 
@@ -347,6 +739,20 @@ The simulation is therefore a sandbox for philosophical experiments: the same de
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## Contributing
 
 Contributions are welcome! Please follow these steps:
@@ -360,10 +766,38 @@ The repository includes a **GitHub Actions** workflow that runs the build and va
 
 ---
 
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
+
 ## License
 
 This project is released under the **MIT License**. See the `LICENSE` file for details.
 
 ---
+
+## Screenshots
+
+![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
+*High‑level view of the 9‑sector world.*
+
+![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
+*Web dashboard showing live state and controls.*
+
+![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
+*Detail view of a creature and its attributes.*
+
+![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
+*Example of a cyber‑occult sigil.*
 
 *Enjoy building your own tiny civilization on a cheap yellow display!*
