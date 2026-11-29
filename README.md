@@ -4,6 +4,14 @@
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## Table of Contents
 
 - [Overview](#overview)
@@ -28,11 +36,27 @@
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## Overview
 
 NULLGARDEN is a long‑running artificial‑civilization experiment that lives inside a 320×240 TFT display. The simulation runs autonomously 24/7, reacting to real‑world light via an ambient LDR and signalling status with a rear RGB LED.
 
 The device boots into a vibrant 16‑bit pixel‑art world divided into nine sectors. Each sector evolves independently but shares a global timeline. The world persists across power cycles via LittleFS, a MicroSD card, and ESP‑32 NVS meta‑memory.
+
+---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
 
 ---
 
@@ -56,6 +80,14 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 - **Observer layer** – entities can perceive the screen bezel, react to room light, and communicate via the rear RGB LED.
 - **God‑Power panel** – direct commands (kill, smite, trigger events) for developer or player control.
 - **Zoom / Pan** – map can be zoomed in/out for macro‑view.
+
+---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
 
 ---
 
@@ -89,10 +121,82 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## Hardware Setup
 
 | Component | Pin | Description |
-|-----------|-----|-------------|
+|---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+-----|---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+-----|---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+----|
 | **Display (ILI9341 / ST7789)** | SPI: MOSI=23, MISO=19, SCLK=18, CS=5, DC=2, RESET=4 | 320×240, 16‑bit colour via LovyanGFX.
 | **Touch (XPT2046)** | SPI2: MOSI=32, MISO=39, SCLK=25, CS=33, IRQ=36 | Calibrated 4‑corner routine persisted in NVS.
 | **Backlight PWM** | GPIO 21 | Auto‑dim, shuts‑off after idle timeout.
@@ -102,6 +206,14 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 | **Power** | 5 V via USB‑C or micro‑USB | No audio hardware is used.
 
 > **NOTE**: The board has both a **USB‑C** and a **micro‑USB** connector. Either can be used for power and flashing.
+
+---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
 
 ---
 
@@ -119,6 +231,14 @@ Configuration is exposed via the HTTP API `GET /api/config` and can be updated w
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## Web Dashboard & API
 
 The built‑in web server runs on core 0 and serves two main resources:
@@ -129,7 +249,71 @@ The built‑in web server runs on core 0 and serves two main resources:
 ### Important End‑points
 
 | Method | Path | Description |
-|--------|------|-------------|
+|---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+-----|---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---|---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+------
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+----|
 | `GET` | `/api/state` | Returns the full world state (JSON). |
 | `GET` | `/api/tribes` | List of tribes with diplomacy scores. |
 | `POST` | `/api/cmd` | Execute a **God‑Power** command. JSON body: `{ "cmd": "smite", "target": "tribe_id" }`. |
@@ -138,6 +322,14 @@ The built‑in web server runs on core 0 and serves two main resources:
 | `POST` | `/api/config` | Update mutable config (see above). |
 
 The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updates (tile changes, entity actions) at ~30 Hz.
+
+---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
 
 ---
 
@@ -180,6 +372,14 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## User Interface
 
 - **Top telemetry bar** – sector ID, era badge, population count, awareness bar, Wi‑Fi/SD status icons.
@@ -196,6 +396,14 @@ The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updat
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## Saving & Persistence
 
 - **LittleFS** – active world autosave every 30 seconds; three quick‑save slots are exposed in the UI.
@@ -206,12 +414,28 @@ When flashing a new firmware version, the **NVS block** is retained, so your sav
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## Known Limitations & Future Work
 
 - **Audio ban** prohibits any sound feedback; future hardware revisions could add a visual‑only “buzzer” using the RGB LED.
 - **Tile buffer** uses a single 320×32 strip; extremely large world maps would require redesign.
 - **Performance** – heavy network traffic can cause occasional frame drops; optimisation in the JSON serializer is planned.
 - **Procedural content** – currently limited to a fixed set of biomes; adding a biome‑generator would increase replayability.
+
+---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
 
 ---
 
@@ -228,9 +452,25 @@ The repository includes a **GitHub Actions** workflow that runs the build and va
 
 ---
 
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
+
+---
+
 ## License
 
 This project is released under the **MIT License**. See the `LICENSE` file for details.
+
+---
+
+## Wiring Diagram (Horizontally Mirrored)
+
+The wiring diagram for the ESP32‑CYD setup, mirrored horizontally for easier reading.
+
+![Flipped wiring diagram](media_1795991810302_f02058a0.jpg)
 
 ---
 
