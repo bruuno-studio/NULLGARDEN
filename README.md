@@ -67,6 +67,141 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 
 ---
 
+```mermaid
+flowchart TD
+    %%========================================================
+    %% 1️⃣ Core separation
+    %%========================================================
+    subgraph Core0[Core 0 – SimAndNetTask]
+        direction TB
+        SimEngine[Simulation Engine<br/>World tick, AI, physics] 
+        Grid[9‑Sector Grid (S0‑S8)] 
+        MacroSync[Macro‑Tick Synchronisation] 
+        Persistence[Persistence Layer<br/>LittleFS ↔ MicroSD ↔ NVS] 
+        WiFi[Wi‑Fi AP / WebSocket / REST API] 
+    end
+
+    subgraph Core1[Core 1 – RenderAndUITask]
+        direction TB
+        Renderer[LovyanGFX DMA‑Strip Renderer] 
+        UIFlow[UI Loop<br/>Touch, Telemetry bar, Bottom dock] 
+        Anim[Animation Pipeline] 
+        Perf[Heap & FPS Monitor] 
+    end
+
+    %%========================================================
+    %% 2️⃣ World structure & entity lifecycle
+    %%========================================================
+    subgraph World[World Structure & Lifecycle]
+        direction TB
+        TileMap[Tile Map + Autotiling] 
+        DepthSort[Depth‑sorted structures & entities] 
+        Creatures[Creatures (creation → evolution → speciation → death/rebirth)] 
+    end
+
+    %%========================================================
+    %% 3️⃣ Subsystems (color‑coded)
+    %%========================================================
+    classDef tribe      fill:#4b5563,color:#fff,stroke:#9ca3af;
+    classDef resource   fill:#6b7280,color:#fff,stroke:#9ca3af;
+    classDef science    fill:#1e40af,color:#fff,stroke:#93c5fd;
+    classDef urban      fill:#2563eb,color:#fff,stroke:#bfdbfe;
+    classDef occult     fill:#7e22ce,color:#fff,stroke:#d8b4fe;
+    classDef observer   fill:#b45309,color:#fff,stroke:#fdba74;
+    classDef god        fill:#991b1b,color:#fff,stroke:#fca5a5;
+    classDef worldSys   fill:#1f2937,color:#fff,stroke:#6b7280;
+
+    Tribes[Tribes & Diplomacy<br/>Population, morale, matrix, alliances, wars]:::tribe
+    Resources[Resource & Trade System<br/>Food, Stone, Metal, Alchemy, trade routes, smuggling]:::resource
+    Science[Proto‑Science & Material Alchemy<br/>Research tree, recipes, material synthesis]:::science
+    Urban[Urban Aesthetics & Memetic Fashion<br/>Buildings, monuments, fashion items, memetic spread]:::urban
+    Occult[Cyber‑Occult & Sigils<br/>Sigil pool, buffs/debuffs, hyperstition]:::occult
+    Observer[Observer Layer<br/>LDR monitoring, RGB‑LED semaphore, bezel awareness]:::observer
+    GodPower[God‑Power Controls<br/>Smite, spawn, global events, pause/resume]:::god
+
+    %%========================================================
+    %% 4️⃣ Persistence & networking
+    %%========================================================
+    subgraph PersistenceAndNet[Persistence & Networking]
+        direction TB
+        LittleFS[LittleFS (autosave, quick‑save slots)] 
+        MicroSD[MicroSD (snapshots, archives)] 
+        NVS[NVS Meta‑Memory (calibration, credentials, timeline memory)] 
+        AP[Wi‑Fi Access Point] 
+        WS[WebSocket stream] 
+        REST[REST API endpoints] 
+    end
+
+    %%========================================================
+    %% 5️⃣ UI flow
+    %%========================================================
+    subgraph UI[User Interface Flow]
+        direction TB
+        TopBar[Top telemetry bar] 
+        Viewport[Viewport (20×13 tiles)] 
+        BottomDock[Bottom dock icons (EYE, DROP, SIG, EDIT, MAP, SYS)] 
+        Zoom[Zoom / Pan controls] 
+    end
+
+    %%========================================================
+    %% Connections – data & command flow
+    %%========================================================
+    %% Core0 ↔ Core1 feedback
+    UIFlow -->|UI actions (e.g. button press)| SimEngine
+    SimEngine -->|state updates (entity positions, events)| UIFlow
+    Renderer -->|frame rendering| UIFlow
+    UIFlow -->|input events (touch, zoom)| Renderer
+
+    %% World structure & subsystems
+    SimEngine --> Grid
+    Grid --> TileMap
+    TileMap --> DepthSort
+    DepthSort --> Creatures
+
+    Creatures --> Tribes
+    Creatures --> Resources
+    Creatures --> Science
+    Creatures --> Urban
+    Creatures --> Occult
+    Creatures --> Observer
+
+    Tribes --> Resources
+    Resources --> Science
+    Science --> Urban
+    Urban --> Occult
+    Occult --> Observer
+
+    %% God‑Power overrides
+    GodPower --> SimEngine
+    GodPower --> UIFlow
+
+    %% Persistence & networking
+    SimEngine --> LittleFS
+    SimEngine --> MicroSD
+    SimEngine --> NVS
+    LittleFS --> AP
+    MicroSD --> AP
+    NVS --> AP
+    AP --> WS
+    AP --> REST
+    WS --> UIFlow
+    REST --> UIFlow
+
+    %% UI components
+    UIFlow --> TopBar
+    UIFlow --> Viewport
+    UIFlow --> BottomDock
+    BottomDock --> Zoom
+
+    %% Performance monitoring
+    Renderer --> Perf
+    SimEngine --> Perf
+
+    %% Styling of groups
+    class Core0,Core1,World,UI,PersistenceAndNet,SimulationEngine worldSys
+    class Tribes,Resources,Science,Urban,Occult,Observer,GodPower worldSys
+```
+
 ## Quick Start (Build & Flash)
 
 1. **Install prerequisites**
