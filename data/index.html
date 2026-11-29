@@ -1,0 +1,4018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NULLGARDEN // Uplink Observation Terminal</title>
+<style>
+:root {
+  --bg: #0b0f14;
+  --panel: #11161f;
+  --elev: #171f2b;
+  --elev2: #1f2a3a;
+  --border: #243042;
+  --border-hi: #3a4d68;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --dim: #64748b;
+  --green: #4ade80;
+  --cyan: #38bdf8;
+  --amber: #f59e0b;
+  --purple: #c084fc;
+  --red: #f87171;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Consolas, Menlo, Monaco, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: radial-gradient(circle at top, #111927 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.45;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+code, .chrono-age, .chrono-int, .pill, .badge, .sec-stats, .kv-row .v {
+  font-family: var(--mono);
+}
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--elev);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 9px;
+  outline: none;
+}
+button {
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+button:hover { border-color: var(--border-hi); background: var(--elev2); }
+button.active { border-color: var(--cyan); color: var(--cyan); background: rgba(88, 209, 235, 0.12); }
+button.accent-green { border-color: rgba(126, 231, 135, 0.5); color: var(--green); }
+button.accent-green:hover { background: rgba(126, 231, 135, 0.14); border-color: var(--green); }
+button.accent-cyan { border-color: rgba(88, 209, 235, 0.5); color: var(--cyan); }
+button.accent-cyan:hover { background: rgba(88, 209, 235, 0.14); border-color: var(--cyan); }
+button.accent-amber { border-color: rgba(230, 180, 80, 0.5); color: var(--amber); }
+button.accent-amber:hover { background: rgba(230, 180, 80, 0.14); border-color: var(--amber); }
+button.accent-purple { border-color: rgba(199, 146, 234, 0.5); color: var(--purple); }
+button.accent-purple:hover { background: rgba(199, 146, 234, 0.14); border-color: var(--purple); }
+button.accent-red { border-color: rgba(240, 113, 120, 0.5); color: var(--red); }
+button.accent-red:hover { background: rgba(240, 113, 120, 0.15); border-color: var(--red); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+/* Sticky Header Strip */
+.hdr-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(15, 21, 30, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 7px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hdr-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-title {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  font-size: 13px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--elev);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.pill.ok { border-color: rgba(126, 231, 135, 0.45); color: var(--green); }
+.pill.ok .dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.pill.warn { border-color: rgba(230, 180, 80, 0.5); color: var(--amber); }
+.pill.warn .dot { background: var(--amber); }
+.pill.err { border-color: rgba(240, 113, 120, 0.5); color: var(--red); }
+.pill.err .dot { background: var(--red); }
+.pill.cyan { border-color: rgba(88, 209, 235, 0.45); color: var(--cyan); }
+.pill.purple { border-color: rgba(199, 146, 234, 0.45); color: var(--purple); }
+
+/* Chronometer Strip & Expandable Popover */
+.chrono-wrap {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.chrono-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 3px 9px;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.15s;
+}
+.chrono-box:hover, .chrono-wrap.open .chrono-box {
+  border-color: var(--cyan);
+}
+.chrono-age { color: var(--green); font-weight: 700; letter-spacing: 0.03em; }
+.chrono-int { color: var(--cyan); }
+.chrono-hint { color: var(--dim); font-size: 10px; }
+.rewind-badge {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(230, 180, 80, 0.45);
+  background: rgba(230, 180, 80, 0.08);
+  color: var(--amber);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.rewind-badge.visible { display: inline-flex; }
+.chrono-popover {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 310px;
+  max-width: 92vw;
+  background: #171a20;
+  border: 1px solid var(--cyan);
+  border-radius: 4px;
+  padding: 10px 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  z-index: 60;
+}
+.chrono-wrap:hover .chrono-popover,
+.chrono-wrap.open .chrono-popover {
+  display: block;
+}
+.chrono-popover h4 {
+  font-size: 11px;
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+.kv-row .k { color: var(--muted); }
+.kv-row .v { color: var(--text); text-align: right; }
+
+.hdr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.btn-group {
+  display: inline-flex;
+}
+.btn-group button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.btn-group button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
+.btn-group button:last-child { border-radius: 0 3px 3px 0; }
+
+/* Main Layout */
+.app-shell {
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.observatory-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 430px) minmax(420px, 1fr) minmax(240px, 290px);
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 1220px) {
+  .observatory-grid {
+    grid-template-columns: minmax(300px, 400px) 1fr;
+  }
+  .sidebar-col {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+}
+@media (max-width: 820px) {
+  .observatory-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+.panel-hdr {
+  background: var(--elev);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.panel-body {
+  padding: 8px 10px;
+}
+
+/* 3x3 Bird's-Eye World Map + Bridges + SVG Overlays */
+.world-map-stage {
+  position: relative;
+  width: 100%;
+}
+.world-map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+.world-map-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 18px 1fr 18px 1fr;
+  grid-template-rows: auto 18px auto 18px auto;
+  gap: 2px;
+  align-items: center;
+  justify-items: center;
+}
+.sec-card {
+  width: 100%;
+  min-height: 94px;
+  background: #171a20;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 5px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  transition: border-color 0.12s, background 0.12s;
+  position: relative;
+}
+.sec-card:hover { border-color: var(--border-hi); background: #1e222a; }
+.sec-card.selected {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px rgba(88, 209, 235, 0.35);
+  background: #1b222c;
+}
+.sec-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10px;
+}
+.sec-id { font-weight: 700; color: var(--text); }
+.bio-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+.sec-wx {
+  font-size: 9px;
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  color: var(--amber);
+  background: rgba(230, 180, 80, 0.1);
+}
+.sec-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.sec-stats {
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.sec-stats strong { color: var(--text); }
+.sec-sigil-box {
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: #0e1013;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+.sec-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--muted);
+  border-top: 1px solid rgba(48, 55, 66, 0.6);
+  padding-top: 3px;
+}
+.gov-tag {
+  color: var(--purple);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 68px;
+}
+.arch-tag { color: var(--cyan); }
+
+/* Bridge Toggles */
+.bridge-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: #16191e;
+  color: var(--dim);
+  z-index: 6;
+}
+.bridge-btn.open {
+  border-color: rgba(126, 231, 135, 0.7);
+  background: rgba(126, 231, 135, 0.16);
+  color: var(--green);
+}
+.bridge-btn.horiz { width: 18px; height: 28px; }
+.bridge-btn.vert { width: 32px; height: 18px; }
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.leg-line { width: 14px; height: 2px; display: inline-block; }
+
+/* Zoomed Sector Viewport */
+.sector-canvas-wrap {
+  position: relative;
+  background: #0c0e11;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+#sectorCanvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 20 / 13;
+  cursor: crosshair;
+}
+.canvas-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #14171c;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--muted);
+}
+.canvas-status-bar strong { color: var(--text); }
+
+/* God-Tool Deck */
+.tool-deck {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.tool-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  min-width: 56px;
+}
+
+/* Inspector Card */
+.inspector-card {
+  margin-top: 8px;
+  background: #15181e;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+.insp-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.insp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+.gene-row {
+  display: grid;
+  grid-template-columns: 74px 1fr 28px;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  margin-bottom: 3px;
+}
+.bar-track {
+  height: 6px;
+  background: #0e1014;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--cyan);
+}
+.bar-bi {
+  position: relative;
+  height: 6px;
+  background: #0e1014;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-bi::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-hi);
+}
+.bar-bi-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+/* Petitions Sidebar Feed */
+.sidebar-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.petition-item {
+  background: #15191f;
+  border: 1px solid rgba(199, 146, 234, 0.35);
+  border-left: 3px solid var(--purple);
+  border-radius: 3px;
+  padding: 7px 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.petition-item:hover {
+  background: #1d222b;
+  border-color: var(--purple);
+}
+.petition-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--purple);
+  margin-bottom: 3px;
+}
+.petition-txt {
+  color: var(--text);
+  font-size: 11px;
+}
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--purple);
+  display: inline-block;
+  animation: termPulse 2s infinite;
+}
+@keyframes termPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--purple); }
+  50% { opacity: 0.35; box-shadow: none; }
+}
+.empty-note {
+  color: var(--dim);
+  font-size: 11px;
+  padding: 10px 4px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 3px;
+}
+
+/* Deep Anthropology Tabs */
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--elev);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 8px 0 8px;
+}
+.tab-btn {
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+.tab-btn.active {
+  background: var(--panel);
+  color: var(--cyan);
+  border-color: var(--border);
+  position: relative;
+  top: 1px;
+  padding-bottom: 7px;
+}
+.tab-count {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--elev2);
+  color: var(--muted);
+  font-size: 10px;
+}
+.tab-btn.active .tab-count { color: var(--cyan); background: rgba(88, 209, 235, 0.14); }
+.tab-pane { display: none; padding: 10px; }
+.tab-pane.active { display: block; }
+
+/* Sub-Grids & Cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 10px;
+}
+.sub-card {
+  background: #15181e;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 9px 10px;
+}
+.sub-card-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 5px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+.badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-size: 10px;
+  border: 1px solid var(--border);
+  background: var(--elev);
+  color: var(--muted);
+}
+.badge.green { border-color: rgba(126, 231, 135, 0.45); color: var(--green); background: rgba(126, 231, 135, 0.08); }
+.badge.cyan { border-color: rgba(88, 209, 235, 0.45); color: var(--cyan); background: rgba(88, 209, 235, 0.08); }
+.badge.amber { border-color: rgba(230, 180, 80, 0.45); color: var(--amber); background: rgba(230, 180, 80, 0.08); }
+.badge.purple { border-color: rgba(199, 146, 234, 0.45); color: var(--purple); background: rgba(199, 146, 234, 0.08); }
+.badge.red { border-color: rgba(240, 113, 120, 0.45); color: var(--red); background: rgba(240, 113, 120, 0.08); }
+
+/* Diplomacy Matrix Table */
+.table-scroll { overflow-x: auto; }
+table.data-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+table.data-tbl th, table.data-tbl td {
+  border: 1px solid var(--border);
+  padding: 4px 6px;
+  text-align: center;
+}
+table.data-tbl th {
+  background: var(--elev);
+  color: var(--muted);
+  font-weight: 600;
+}
+table.data-tbl td.left, table.data-tbl th.left { text-align: left; }
+
+/* Alchemy Grid */
+.alchemy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 7px;
+}
+.alc-cell {
+  background: #15181e;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 8px;
+}
+.alc-cell.known { border-color: rgba(126, 231, 135, 0.5); }
+.alc-cell.lost { border-color: rgba(240, 113, 120, 0.45); }
+
+/* Occult Grimoire Card */
+.cult-card {
+  background: #15181e;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cult-card.extinct { opacity: 0.78; border-style: dashed; }
+.cult-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.cult-sigil-frame {
+  width: 71px;
+  height: 71px;
+  flex-shrink: 0;
+  background: #0b0d10;
+  border: 1px solid var(--border-hi);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.axes-tbl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  font-size: 10px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+}
+.axis-item .ak { color: var(--dim); text-transform: uppercase; font-size: 9px; display: block; }
+.axis-item .av { color: var(--text); }
+
+/* Chronicles */
+.chron-log {
+  max-height: 420px;
+  overflow-y: auto;
+  background: #0f1115;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 6px 8px;
+}
+.chron-line {
+  display: grid;
+  grid-template-columns: 78px 34px 72px 1fr;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(48, 55, 66, 0.4);
+  font-size: 11px;
+}
+.chron-line:last-child { border-bottom: none; }
+@media (max-width: 640px) {
+  .chron-line { grid-template-columns: 64px 28px 1fr; }
+  .chron-cat-col { display: none; }
+}
+
+/* Modding & Saves Layout */
+.mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 10px;
+}
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+@media (max-width: 520px) {
+  .palette-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.pal-swatch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #101317;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 3px 5px;
+  font-size: 10px;
+}
+.pal-swatch input[type="color"] {
+  width: 24px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.section-h {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  margin: 12px 0 6px 0;
+}
+.section-h:first-child { margin-top: 0; }
+.warn-banner {
+  background: rgba(230, 180, 80, 0.08);
+  border: 1px solid rgba(230, 180, 80, 0.45);
+  color: var(--amber);
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-size: 10px;
+  margin: 6px 0;
+}
+.danger-banner {
+  background: rgba(240, 113, 120, 0.08);
+  border: 1px solid rgba(240, 113, 120, 0.45);
+  color: var(--red);
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-size: 10px;
+  margin: 6px 0;
+}
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+.form-row label {
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 110px;
+}
+
+/* Toast Bar */
+#toastWrap {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 360px;
+  pointer-events: none;
+}
+.toast {
+  background: #1b2028;
+  border: 1px solid var(--cyan);
+  color: var(--text);
+  padding: 7px 11px;
+  border-radius: 3px;
+  font-size: 11px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.toast.ok { border-color: var(--green); color: var(--green); }
+.toast.warn { border-color: var(--amber); color: var(--amber); }
+.toast.err { border-color: var(--red); color: var(--red); }
+</style>
+</head>
+<body>
+
+<header class="hdr-bar">
+  <div class="hdr-brand">
+    <span class="brand-title">NULLGARDEN</span>
+    <span id="wsPill" class="pill warn"><span class="dot"></span><span id="wsText">CONNECTING</span></span>
+    <span id="eraPill" class="pill cyan">ERA 0</span>
+    <span id="todPill" class="pill warn">DAY</span>
+    <span id="seedPill" class="pill">SEED 0x00000000</span>
+  </div>
+
+  <div id="chronoWrap" class="chrono-wrap">
+    <div id="chronoTrigger" class="chrono-box" title="Click or hover for Calendar Genesis, Stasis Span, and NVS Epoch">
+      <span id="chronoAge" class="chrono-age">UNIVERSE AGE: 0d 00h 00m 00s</span>
+      <span id="chronoInt" class="chrono-int">INTERNAL TIME: Yr 0 &bull; Cycle 0</span>
+      <span class="chrono-hint">[INFO]</span>
+    </div>
+    <div id="rewindBadge" class="rewind-badge">
+      <span id="rewindText">BRANCH TIMELINE &bull; REWINDS: 0</span>
+      <span id="trueEpochText">TRUE EPOCH: 0d 00h 00m 00s</span>
+    </div>
+    <div class="chrono-popover" id="chronoPopover">
+      <h4>
+        <span>Universe Chronometer</span>
+        <span style="color:var(--dim);font-weight:400;">WEB-ONLY</span>
+      </h4>
+      <div class="kv-row"><span class="k">Calendar Genesis UTC</span><span class="v" id="popGen">OFFLINE EPOCH</span></div>
+      <div class="kv-row"><span class="k">Total Calendar Age</span><span class="v" id="popCalAge">UNSYNCED</span></div>
+      <div class="kv-row"><span class="k">Stasis Span (Unplugged)</span><span class="v" id="popStasis">UNSYNCED</span></div>
+      <div class="kv-row"><span class="k">Active Powered Uptime</span><span class="v" id="popUptime">0d 00h 00m 00s</span></div>
+      <div class="kv-row"><span class="k">Power Cycles</span><span class="v" id="popPower">0</span></div>
+      <div class="kv-row"><span class="k">NVS True Device Epoch</span><span class="v" id="popTrueEpoch">0d 00h 00m 00s</span></div>
+      <div class="kv-row"><span class="k">Timeline Rewinds</span><span class="v" id="popRewinds">0</span></div>
+      <div class="kv-row"><span class="k">Total Extinctions</span><span class="v" id="popExtinctions">0</span></div>
+      <div class="kv-row"><span class="k">Observer Reputation</span><span class="v" id="popRep">0</span></div>
+    </div>
+  </div>
+
+  <div class="hdr-controls">
+    <span id="ldrPill" class="pill">LDR --</span>
+    <span id="eclPill" class="pill purple" style="display:none;">ECLIPSE</span>
+    <span id="heapPill" class="pill">HEAP --</span>
+    <span id="sdPill" class="pill">LFS</span>
+    <div class="btn-group" id="speedBtns">
+      <button data-spd="0" title="Pause Simulation">PAUSE</button>
+      <button data-spd="1" title="Normal Speed">1x</button>
+      <button data-spd="4" title="Fast Forward 4x">4x</button>
+      <button data-spd="10" title="Hyper Speed 10x">10x</button>
+    </div>
+    <button id="sleepBtn" title="Toggle Remote CYD Display Sleep">SLEEP TFT</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <section class="observatory-grid">
+
+    <!-- Panel A: 3x3 Bird's-Eye World Map -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title">3x3 World Topology &amp; Bridges</span>
+        <span class="badge cyan" id="worldPopBadge">POP 0</span>
+      </div>
+      <div class="panel-body">
+        <div class="world-map-stage" id="worldMapStage">
+          <svg class="world-map-svg" id="worldMapSvg" viewBox="0 0 300 300" preserveAspectRatio="none"></svg>
+          <div class="world-map-grid" id="worldMapGrid"></div>
+        </div>
+        <div class="map-legend">
+          <span><i class="leg-line" style="background:var(--green);"></i>Open Bridge</span>
+          <span><i class="leg-line" style="border-top:2px dashed var(--cyan);"></i>Barter Caravan</span>
+          <span><i class="leg-line" style="background:var(--amber);"></i>Tributary Overlord</span>
+          <span>Click bridge node to lock/unlock</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel B: Live Zoomed Sector Canvas + God-Tool Deck + Inspector -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <span class="panel-title" id="activeSecTitle">Sector 4 &bull; Observation Viewport</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="btn-group" title="Zoom In / Zoom Out (or scroll wheel &amp; drag to pan)">
+            <button id="zoomOutBtn" title="Zoom Out">-</button>
+            <button id="zoomResetBtn" title="Reset Zoom &amp; Pan"><span id="zoomLabel">1.0x</span></button>
+            <button id="zoomInBtn" title="Zoom In">+</button>
+          </div>
+          <label style="font-size:10px;color:var(--muted);">Gematria:</label>
+          <select id="gematriaSelect" title="Overlay sacred coordinates for selected cult">
+            <option value="-1">Heatmap: OFF</option>
+          </select>
+          <button id="gridToggleBtn" class="active" title="Toggle tile grid overlay">GRID</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="sector-canvas-wrap">
+          <canvas id="sectorCanvas" width="400" height="260"></canvas>
+          <div class="canvas-status-bar">
+            <span id="hoverTileReadout">Hover canvas to inspect &bull; Scroll to zoom &bull; Drag to pan when zoomed &bull; Click to apply tool</span>
+            <span id="heatmapReadout" style="color:var(--purple);"></span>
+          </div>
+        </div>
+
+        <!-- Observer Intervention & God-Tool Deck -->
+        <div class="tool-deck" id="toolModeBtns">
+          <div class="tool-row">
+            <span class="tool-label">Observe</span>
+            <button data-tool="inspect" class="active">Inspect</button>
+            <button data-tool="touch">Touch</button>
+            <button data-tool="drop1" class="accent-green">Drop Food</button>
+            <button data-tool="drop2" class="accent-purple">Drop Quartz</button>
+            <button data-tool="drop3" class="accent-amber">Drop Alloy</button>
+            <button data-tool="wall">Wall Toggle</button>
+            <button data-tool="fauna">Spawn Fauna</button>
+            <button data-tool="signal">Broadcast</button>
+            <button data-tool="relocate">Relocate</button>
+          </div>
+          <div class="tool-row">
+            <span class="tool-label" style="color:var(--red);">God Act</span>
+            <button data-tool="smite0" class="accent-red" title="Instant lightning bolt strike on tile/citizen">Lightning</button>
+            <button data-tool="smite1" class="accent-red" title="Unleash contagious plague outbreak">Plague</button>
+            <button data-tool="smite2" class="accent-red" title="3x3 meteor blast turning buildings to ruins">Meteor</button>
+            <button data-tool="smite3" class="accent-purple" title="Silent simulation-layer deletion of entity/tile">Void Erase</button>
+            <button data-tool="smite4" class="accent-amber" title="Ignite border raid war with neighboring tribe">Provoke War</button>
+            <button data-tool="smite5" class="accent-green" title="Heal wounds, cure plague &amp; restore morale">Heal / Bless</button>
+            <button data-tool="smite6" class="accent-cyan" title="Spawn a new settler citizen on this tile">Spawn Settler</button>
+            <button data-tool="smite7" class="accent-green" title="Broker truce and calm hostilities">Force Peace</button>
+          </div>
+          <div class="tool-row">
+            <span class="tool-label">Params</span>
+            <select id="faunaSpeciesSel" title="Micro-Fauna species to spawn">
+              <option value="0">Fauna: Moth Mite</option>
+              <option value="1">Fauna: Dust Wisp</option>
+              <option value="2">Fauna: Quartz Beetle</option>
+              <option value="3">Fauna: Fox Scavenger</option>
+              <option value="4">Fauna: Moss Slug</option>
+            </select>
+            <select id="signalChoiceSel" title="Neutral signal or Cult Sigil to broadcast">
+              <option value="0">Signal 0 (Pulse)</option>
+              <option value="1">Signal 1 (Wave)</option>
+              <option value="2">Signal 2 (Chime)</option>
+              <option value="3">Signal 3 (Star)</option>
+              <option value="4">Signal 4 (Spiral)</option>
+              <option value="5">Signal 5 (Eye)</option>
+            </select>
+            <button id="quickBroadcastBtn" class="accent-purple" title="Broadcast selected Signal/Sigil at sector center">Emit Center</button>
+          </div>
+          <div class="tool-row">
+            <span class="tool-label">Weather</span>
+            <button data-wx="0">Clear</button>
+            <button data-wx="1" class="accent-green">Bloom</button>
+            <button data-wx="2" class="accent-amber">Drought</button>
+            <button data-wx="3" class="accent-purple">Surge</button>
+            <button data-wx="4">Eclipse</button>
+          </div>
+        </div>
+
+        <!-- Selected Creature / Tile Inspector -->
+        <div class="inspector-card" id="inspectorCard">
+          <div class="empty-note">Click any creature on the 20x13 viewport to inspect genome, role, origin tribe, cult devotion, and relocation controls.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Parasitic Tribe Petitions & Meta Telemetry -->
+    <aside class="sidebar-col">
+      <div class="panel">
+        <div class="panel-hdr">
+          <span class="panel-title"><span id="petPulse" class="pulse-dot" style="display:none;"></span>Tribe Petitions</span>
+          <span class="badge purple" id="petCountBadge">0</span>
+        </div>
+        <div class="panel-body" id="petitionsFeed">
+          <div class="empty-note">No active petitions &mdash; awaiting high-awareness contact.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <span class="panel-title">Observatory Telemetry</span>
+          <span class="badge" id="metaRepBadge">REP 0</span>
+        </div>
+        <div class="panel-body" id="metaTelemetryBox">
+          <div class="kv-row"><span class="k">Active Tribes</span><span class="v" id="statTribes">0</span></div>
+          <div class="kv-row"><span class="k">Active / Extinct Cults</span><span class="v" id="statCults">0 / 0</span></div>
+          <div class="kv-row"><span class="k">Open Bridges</span><span class="v" id="statBridges">0 / 12</span></div>
+          <div class="kv-row"><span class="k">Sector Fauna</span><span class="v" id="statFauna">0</span></div>
+          <div class="kv-row"><span class="k">Etched / Ley / Mon</span><span class="v" id="statOverlays">0 / 0 / 0</span></div>
+          <div class="kv-row"><span class="k">Timeline Rewinds</span><span class="v" id="statRew">0</span></div>
+          <div class="kv-row"><span class="k">Total Extinctions</span><span class="v" id="statExt">0</span></div>
+        </div>
+      </div>
+    </aside>
+
+  </section>
+
+  <!-- Deep Anthropology Tabs -->
+  <section class="panel">
+    <div class="tabs-bar" id="mainTabs">
+      <button class="tab-btn active" data-tab="politics">Politics &amp; Economy <span class="tab-count" id="cntPolitics">0</span></button>
+      <button class="tab-btn" data-tab="science">Science &amp; Speciation <span class="tab-count" id="cntScience">0</span></button>
+      <button class="tab-btn" data-tab="occult">Occult Grimoire <span class="tab-count" id="cntOccult">0</span></button>
+      <button class="tab-btn" data-tab="chronicles">Chronicle Archive <span class="tab-count" id="cntChron">0</span></button>
+      <button class="tab-btn" data-tab="saves">Saves, Timelines &amp; Modding</button>
+    </div>
+
+    <!-- Tab 1: Politics & Economy -->
+    <div class="tab-pane active" id="tab-politics">
+      <div class="section-h">Tribal Polities, Economies &amp; Observer Mythos</div>
+      <div class="cards-grid" id="tribesGrid">
+        <div class="empty-note">Waiting for telemetry snapshot...</div>
+      </div>
+      <div class="section-h">9x9 Inter-Tribal Diplomacy Matrix (-100 Hostile to +100 Allied)</div>
+      <div class="table-scroll" id="diplomacyMatrixWrap">
+        <div class="empty-note">No active tribes reported yet.</div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Science & Speciation -->
+    <div class="tab-pane" id="tab-science">
+      <div class="section-h">16-Compound Procedural Alchemy Matrix</div>
+      <div class="alchemy-grid" id="alchemyGrid"></div>
+      <div class="section-h">Necro-Architecture Hybrid Archaeo-Tech Unlocks</div>
+      <div class="cards-grid" id="necroGrid"></div>
+      <div class="section-h">Speciation Genetic Drift &amp; Micro-Fauna Domestication Ledger</div>
+      <div class="cards-grid" id="speciationGrid"></div>
+    </div>
+
+    <!-- Tab 3: Occult Grimoire -->
+    <div class="tab-pane" id="tab-occult">
+      <div class="form-row" style="justify-content:space-between;">
+        <div class="btn-group" id="cultFilterBtns">
+          <button data-cf="all" class="active">All Cults</button>
+          <button data-cf="active">Active Only</button>
+          <button data-cf="extinct">Extinct / Revivable</button>
+        </div>
+        <span style="font-size:10px;color:var(--muted);">Procedural 9x9 sigils are generated locally with bit-identical uint32 arithmetic matching CYD TFT output.</span>
+      </div>
+      <div class="cards-grid" id="grimoireGrid">
+        <div class="empty-note">No emergent cults recorded yet.</div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Chronicle Archive -->
+    <div class="tab-pane" id="tab-chronicles">
+      <div class="form-row" style="justify-content:space-between;">
+        <div class="btn-group" id="chronCatBtns">
+          <button data-cat="-1" class="active">All</button>
+          <button data-cat="1">Science</button>
+          <button data-cat="2">Politics</button>
+          <button data-cat="3">Trade</button>
+          <button data-cat="4">Biology</button>
+          <button data-cat="5">Occult</button>
+          <button data-cat="6">Meta</button>
+          <button data-cat="0">General</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="chronSearch" placeholder="Filter events..." style="width:170px;">
+          <a href="/api/chronicles.txt" download="nullgarden_chronicles.txt"><button type="button" class="accent-green">Export .txt</button></a>
+        </div>
+      </div>
+      <div class="chron-log" id="chronLog">
+        <div class="empty-note">No chronicle entries yet.</div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Saves, Timelines & Modding -->
+    <div class="tab-pane" id="tab-saves">
+      <div class="mod-grid">
+
+        <!-- Named Save Slots -->
+        <div class="sub-card">
+          <div class="sub-card-hdr">
+            <span class="panel-title">Named Save Slots (LittleFS / MicroSD)</span>
+            <button id="refreshSlotsBtn">Refresh</button>
+          </div>
+          <div class="form-row">
+            <input type="text" id="newSlotName" placeholder="Slot name (e.g. era2_epoch)" maxlength="22" style="flex:1;">
+            <button id="saveSlotBtn" class="accent-green">Save Slot</button>
+          </div>
+          <div class="form-row">
+            <span style="font-size:10px;color:var(--muted);">Quick Save:</span>
+            <button data-qsave="1">QS 1</button>
+            <button data-qsave="2">QS 2</button>
+            <button data-qsave="3">QS 3</button>
+            <span style="font-size:10px;color:var(--muted);margin-left:6px;">Quick Load:</span>
+            <button data-qload="1" class="accent-amber">QL 1</button>
+            <button data-qload="2" class="accent-amber">QL 2</button>
+            <button data-qload="3" class="accent-amber">QL 3</button>
+          </div>
+          <div class="warn-banner">
+            Loading a save slot from an earlier cycle triggers NVS cross-timeline Deja Vu memory and increments the Rewind Discrepancy counter.
+          </div>
+          <div class="table-scroll">
+            <table class="data-tbl">
+              <thead>
+                <tr><th class="left">Slot</th><th>Media</th><th>Cycle</th><th>Size</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="slotsTableBody">
+                <tr><td colspan="5" style="color:var(--dim);">Click Refresh to query device storage.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Timeline JSON Export / Import & World Resets -->
+        <div class="sub-card">
+          <div class="sub-card-hdr">
+            <span class="panel-title">Parallel Timelines &amp; World Reset</span>
+            <span class="badge amber">JSON + NVS</span>
+          </div>
+          <div class="form-row">
+            <a href="/api/export" download="nullgarden_timeline.json"><button type="button" class="accent-green">Export Timeline .json</button></a>
+            <span style="font-size:10px;color:var(--muted);">Includes hidden _signal_residue metadata</span>
+          </div>
+          <div class="form-row">
+            <input type="file" id="importFileInput" accept=".json,application/json" style="flex:1;">
+            <button id="importTimelineBtn" class="accent-amber">Import .json</button>
+          </div>
+          <div class="warn-banner">
+            Importing a timeline from an earlier cycle preserves NVS meta-memory (ghost coordinates, reputation, and rewind count), causing inhabitants to sense timeline divergence.
+          </div>
+          <div style="border-top:1px solid var(--border);margin:10px 0;padding-top:8px;">
+            <div class="form-row" style="justify-content:space-between;">
+              <div>
+                <strong>Soft Reset World</strong>
+                <div style="font-size:10px;color:var(--muted);">Generates a new world seed while preserving NVS cross-timeline memory.</div>
+              </div>
+              <button id="softResetBtn" class="accent-amber">Soft Reset</button>
+            </div>
+            <div class="danger-banner">
+              <strong>True Hardware Wipe:</strong> Erases current world, LittleFS save slots, and all NVS meta-memory (rewinds, extinctions, ghost ruins, reputation). Type <code>WIPE</code> below to enable.
+            </div>
+            <div class="form-row">
+              <input type="text" id="hardWipeConfirm" placeholder="Type WIPE to unlock" style="width:150px;">
+              <button id="hardWipeBtn" class="accent-red" disabled>True Hardware Wipe</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom 16-Color Biome Palette Uploader -->
+        <div class="sub-card">
+          <div class="sub-card-hdr">
+            <span class="panel-title">Custom Biome Palette Modding (16 Colors)</span>
+            <select id="palBiomeSel">
+              <option value="0">0: Meadow</option>
+              <option value="1">1: Circuit</option>
+              <option value="2">2: Crystal</option>
+              <option value="3">3: Arid</option>
+              <option value="4">4: Fungal</option>
+            </select>
+          </div>
+          <div class="palette-grid" id="palettePickers"></div>
+          <div class="form-row">
+            <input type="file" id="palJsonFile" accept=".json,application/json" style="flex:1;">
+            <button id="palResetBtn">Reset Default</button>
+            <button id="palApplyBtn" class="accent-green">Apply to CYD</button>
+          </div>
+          <textarea id="palJsonText" rows="2" style="width:100%;resize:vertical;" placeholder='Paste JSON array ["#101418", ...] or {"biome":0,"colors":[...]} and click Load JSON'></textarea>
+          <div class="form-row" style="margin-top:4px;margin-bottom:0;justify-content:flex-end;">
+            <button id="palParseJsonBtn">Load JSON into Pickers</button>
+          </div>
+        </div>
+
+        <!-- Device Configuration -->
+        <div class="sub-card">
+          <div class="sub-card-hdr">
+            <span class="panel-title">CYD Hardware &amp; Wi-Fi Configuration</span>
+            <button id="reloadCfgBtn">Reload</button>
+          </div>
+          <div class="form-row">
+            <label for="cfgSsid">Wi-Fi STA SSID</label>
+            <input type="text" id="cfgSsid" maxlength="32" placeholder="Leave blank for AP-only" style="flex:1;">
+          </div>
+          <div class="form-row">
+            <label for="cfgPass">Wi-Fi Password</label>
+            <input type="password" id="cfgPass" maxlength="64" placeholder="Unchanged if left empty" style="flex:1;">
+            <button type="button" id="togglePassBtn">Show</button>
+          </div>
+          <div class="form-row">
+            <label for="cfgIdle">Idle Sleep (sec)</label>
+            <input type="number" id="cfgIdle" min="0" max="86400" value="180" style="width:100px;">
+            <span style="font-size:10px;color:var(--muted);">0 = Never sleep</span>
+          </div>
+          <div class="form-row">
+            <label for="cfgBright">TFT Brightness</label>
+            <input type="range" id="cfgBright" min="16" max="255" value="200" style="flex:1;">
+            <span id="cfgBrightVal" style="width:34px;text-align:right;">200</span>
+          </div>
+          <div class="form-row">
+            <label for="cfgInv">Invert Display</label>
+            <input type="checkbox" id="cfgInv" style="width:auto;">
+            <span style="font-size:10px;color:var(--muted);">Toggle for ST7789 / ILI9341 panel revision</span>
+          </div>
+          <div class="form-row" style="justify-content:flex-end;margin-top:8px;">
+            <button id="saveCfgBtn" class="accent-green">Save &amp; Apply Config</button>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:6px;">
+            Offline AP address: <code>192.168.4.1</code> &bull; Local STA address: <code>nullgarden.local</code>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toastWrap"></div>
+
+<script>
+'use strict';
+
+/* ============================================================================
+ * 1. Locked Enum & Lookup Tables (matching include/world_types.h & sim_api.h)
+ * ========================================================================== */
+const CMD = {
+  NONE: 0,
+  SELECT_SECTOR: 1,
+  TOUCH_TILE: 2,
+  DROP_RESOURCE: 3,
+  EMIT_SIGNAL: 4,
+  TOGGLE_WALL: 5,
+  TOGGLE_BRIDGE: 6,
+  SET_ENVOY: 7,
+  RELOCATE_CREATURE: 8,
+  SPAWN_FAUNA: 9,
+  TRIGGER_WEATHER: 10,
+  SET_TIME_SCALE: 11,
+  TOGGLE_UPLINK: 12,
+  FORCE_SLEEP: 13,
+  QUICK_SAVE: 14,
+  QUICK_LOAD: 15,
+  NAMED_SAVE: 16,
+  NAMED_LOAD: 17,
+  NAMED_DELETE: 18,
+  SOFT_RESET: 19,
+  HARD_WIPE: 20,
+  START_CALIBRATION: 21,
+  APPLY_CONFIG: 22,
+  SMITE: 23,
+  SET_DIPLOMACY: 24
+};
+
+const SMITE_LABELS = [
+  'Lightning Bolt', 'Plague Outbreak', 'Meteor Strike', 'Void Erase',
+  'Provoke War', 'Heal / Bless', 'Spawn Settler', 'Force Peace'
+];
+
+const BIOMES = ['Green Valley', 'Old Ruins', 'Quartz Highlands', 'Red Mesa', 'Moss Mire'];
+const BIOME_ACCENT = ['#4ade80', '#94a3b8', '#c084fc', '#f59e0b', '#2dd4bf'];
+
+const PALETTE_LABELS = [
+  '0 Transp', '1 Outline', '2 Deep Gnd', '3 Mid Gnd',
+  '4 Lite Gnd', '5 Gnd Hi', '6 Dk Stone', '7 Mid Stn',
+  '8 Lite Stn', '9 Org Dark', '10 Org Mid', '11 Org Hi',
+  '12 Tech/H2O', '13 Emis Gold', '14 Emis Cyan', '15 Emis Mag'
+];
+
+const DEFAULT_PALETTES = [
+  // 0: Meadow (exact Era 0/1 RGB from src/assets/palettes.h)
+  ['#000000','#2c1e18','#3a5632','#588444','#84b458','#d6e886','#5e4b3b','#8e7258','#c6ae8e','#8a3830','#d6684e','#faecce','#447c94','#ffd04c','#5cf4e8','#ff70cc'],
+  // 1: Circuit
+  ['#000000','#1c1e26','#223c44','#345c64','#528686','#96c4bc','#3a424e','#626e7c','#a2aebc','#8c482c','#cc7438','#f4e8ce','#3e6c98','#ffb22a','#30f6e0','#e860ff'],
+  // 2: Crystal
+  ['#000000','#281c34','#403258','#645484','#9280b6','#d0c4ea','#484460','#7a769a','#c4c2dc','#7a3a74','#c26aa6','#fcf2ff','#5886ba','#ffe062','#58f6ff','#ff7af2'],
+  // 3: Arid
+  ['#000000','#341e16','#704028','#b26e3e','#dea060','#f6d69e','#4e3c36','#8c6854','#cca88e','#4a6e4c','#da6044','#fef0d4','#408c8e','#ffba30','#4af2e0','#ff66a8'],
+  // 4: Fungal
+  ['#000000','#1c162a','#2c2848','#484270','#746ca2','#b2acda','#384652','#5c6e7a','#94aab2','#2a6c62','#44aa8c','#dafcec','#6a5494','#ffc844','#38ffe8','#f666ff']
+];
+
+const TERRAINS = [
+  'Soil', 'Meadow Grass', 'Water', 'Stone', 'Sand', 'Moss', 'Basalt Slab', 'Footpath',
+  'Stone Wall', 'Locked Gate', 'Open Bridge', 'Scorch Scar', 'Blight',
+  'Reality Anomaly', 'Ruin Floor', 'Void'
+];
+const RESOURCES = ['None', 'Food / Timber', 'Quartz', 'Old Alloy'];
+const BUILDINGS = [
+  'None', 'Timber Hut', 'Granary', 'Pasture Pen', 'Communal Hearth',
+  'Stone Cairn', 'Watchtower', 'Council Square', 'Workshop', 'Beacon',
+  'Monolith', 'Edge Outpost', 'Bio-Spire', 'Crystal Archive',
+  'Crucible', 'Memorial Statue', 'Mosaic Floor'
+];
+const BLDG_STATES = ['Intact', 'Damaged', 'Ruined', 'Empowered'];
+const ROLES = [
+  'Farmer', 'Builder', 'Scholar', 'Soldier', 'Mystic',
+  'Envoy', 'Trader', 'Spy', 'Ruler', 'Elder'
+];
+const CSTATES = [
+  'Idle', 'Walking', 'Foraging', 'Building', 'Studying', 'Ritual',
+  'Voting Yes', 'Voting No', 'Smuggling', 'Disguised', 'Edge Vigil',
+  'Stasis', 'Fleeing', 'Fighting', 'Tribute', 'Haunted',
+  'Sleeping', 'Raiding', 'Plague'
+];
+const SUBSPECIES = [
+  'Valley Folk', 'Mesa Kin', 'Hollow Folk',
+  'Basalt Kin', 'Quartz Kin'
+];
+const FAUNA_NAMES = ['Moth Mite', 'Dust Wisp', 'Quartz Beetle', 'Fox Scavenger', 'Moss Slug'];
+const FAUNA_STATES = ['Roaming', 'Tamed in Pen', 'Fleeing', 'Revered'];
+const FAUNA_STANCES = ['Domesticate', 'Hunt', 'Revere'];
+const GOVERNANCES = [
+  'Mycelial Consensus', 'Pulse Hegemony', 'Algorithmic Quorum',
+  'Caste Lattice', 'Tributary Hegemony', 'Nomadic Packs'
+];
+const GOV_SHORT = ['Mycelial', 'Pulse-Heg', 'Quorum', 'Caste', 'Tributary', 'Nomadic'];
+const URBAN_STYLES = ['Organic Spiral', 'Orthogonal Grid', 'Ring Fortress', 'Hermit Nodes'];
+const FASHIONS = [
+  'None', 'Fungal Cap', 'Quartz Chip', 'Double Hop',
+  'Border Dots', 'Antenna Fin', 'Crest Plume', 'Halo Mote'
+];
+const ARCHETYPES = ['Caretaker', 'Absent Sky', 'Eraser', 'Architect'];
+const ERAS = ['Wilderness', 'Settlement', 'Refinement', 'Transcendence'];
+const WEATHERS = ['Clear', 'Bloom', 'Drought', 'Surge', 'Eclipse'];
+const TRIGGERS = [
+  'None', 'LDR Light Shift', 'Geometric Formation', 'Coordinate Parity',
+  'Ruin Proximity', 'Bezel Proximity', 'Prime Population', 'Touch Scar',
+  'Uplink Active', 'NVS Rewind', 'Cycle Modulo'
+];
+const COSMOLOGIES = [
+  'Orthogonal Lattice', 'Photonic Breath', 'Hollow Bezel', 'Entropic Alchemy',
+  'Recursive Playback', 'Sympathetic Resonance', 'Necro-Substrate', 'Null Mysticism',
+  'Wound Gnosticism', 'Chromatic Eschatology', 'Swarm Manifold', 'Ethereal Uplink'
+];
+const RITUALS = [
+  'Triadic Circuit', 'Counter-Orbit', 'Bezel Vigil', 'Sigil Procession',
+  'Sync Stasis', 'Binary Oscillation', 'Entropic Offering', 'Eclipse Nocturne',
+  'Ruin Encirclement', 'Vector Convergence'
+];
+const TABOOS = [
+  'Diagonal Ban', 'Touch Quarantine', 'Anti-Accumulation', 'Solar Fast',
+  'Kinetic Vow', 'Ruin Inviolable', 'Vessel Rejection', 'Xenophobia',
+  'Border Silence', 'Gematria Build Ban'
+];
+const GEM_RULES = ['(x + y) % M == K', '(x * y) % M == K', 'Prime x|y & x+y', '(x ^ y) & 1 == K'];
+const PRACTICES = [
+  'Ley Triangulation', 'Terrain Etching', 'RGB Semaphore', 'HUD Harvest',
+  'Telepathy Spire', 'Necro-Resurrection', 'Uplink Channeling', 'Dimensional Anchor'
+];
+const ESCHATOLOGIES = [
+  'Breach the Glass', 'The Great Etching', 'Absolute Synchrony', 'Quiet Zero',
+  'Pan-Conversion', 'Upload to River', 'Eternal Ruin', 'Break the Loop'
+];
+const CHRON_CATS = ['General', 'Science', 'Politics', 'Trade', 'Biology', 'Occult', 'Meta'];
+const CHRON_COLORS = ['#8b949e', '#58d1eb', '#e6b450', '#7ee787', '#73daca', '#c792ea', '#f07178'];
+const SIGNALS = ['Sig 0 (Dot)', 'Sig 1 (Ring)', 'Sig 2 (Tri)', 'Sig 3 (Cross)', 'Sig 4 (Wave)', 'Sig 5 (Pulse)'];
+const QUORUM_TOPICS = ['None', 'Bridge Policy', 'War Declaration', 'Colony Exile', 'Doctrinal Schism'];
+const ALCHEMY_NAMES = [
+  'Myco-Glass', 'Phase-Ink', 'Thermal Spores', 'Conductive Quartz',
+  'Memory Alloy', 'Lumen Resin', 'Static Amber', 'Echo Salt',
+  'Vitrified Ash', 'Null-Mercury', 'Spore-Solder', 'Prism Gel',
+  'Cairn Mortar', 'Bio-Phosphor', 'Drift-Carbon', 'Aether Flux'
+];
+const NECRO_DEFS = [
+  { bit: 1, name: 'Bio-Antenna', desc: 'Organic + Circuit ruin hybrid boosting cross-sector signal range.' },
+  { bit: 2, name: 'Crystal Archive', desc: 'Crystal + Circuit ruin hybrid shielding alchemy formulas from loss.' },
+  { bit: 4, name: 'Alchemy Crucible', desc: 'Fungal + Crystal ruin hybrid accelerating discovery & reducing blight.' }
+];
+const TRIBE_COLORS = [
+  '#7ee787', '#58d1eb', '#e6b450', '#c792ea', '#f07178',
+  '#ff9e64', '#73daca', '#9ece6a', '#bb9af7'
+];
+const GENE_NAMES = ['Metabolism', 'Speed', 'Curiosity', 'Light Aff.', 'Resilience', 'Mutation'];
+const BRIDGE_ENDPOINTS = [
+  [0,1],[1,2],[3,4],[4,5],[6,7],[7,8],
+  [0,3],[1,4],[2,5],[3,6],[4,7],[5,8]
+];
+const PRIMES = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]);
+
+/* ============================================================================
+ * 2. Bit-Identical Procedural 9x9 & 15x15 Sigil Engine (Strict uint32 Math)
+ *    Mirrors include/sim_api.h & src/gfx/sigil_gen.cpp bit-for-bit.
+ * ========================================================================== */
+function xorshift32(s) {
+  s = s >>> 0;
+  if (s === 0) s = 0x9E3779B9;
+  s = (s ^ ((s << 13) >>> 0)) >>> 0;
+  s = (s ^ (s >>> 17)) >>> 0;
+  s = (s ^ ((s << 5) >>> 0)) >>> 0;
+  return s >>> 0;
+}
+
+function sigilGetPixel(bm, x, y) {
+  if (x < 0 || x >= 9 || y < 0 || y >= 9) return false;
+  const idx = y * 9 + x;
+  return (bm[idx >> 3] & (1 << (idx & 7))) !== 0;
+}
+
+function sigilSetPixel(bm, x, y, on) {
+  if (x < 0 || x >= 9 || y < 0 || y >= 9) return;
+  const idx = y * 9 + x;
+  if (on) bm[idx >> 3] |= (1 << (idx & 7));
+  else bm[idx >> 3] &= ~(1 << (idx & 7));
+}
+
+function sigilPopcount(bm) {
+  let c = 0;
+  for (let y = 0; y < 9; y++) {
+    for (let x = 0; x < 9; x++) {
+      if (sigilGetPixel(bm, x, y)) c++;
+    }
+  }
+  return c;
+}
+
+function sigilPlotSym(bm, symClass, x, y) {
+  if (x < 0 || x >= 9 || y < 0 || y >= 9) return;
+  sigilSetPixel(bm, x, y, true);
+  if (symClass === 0) {
+    sigilSetPixel(bm, 8 - x, y, true);
+  } else if (symClass === 1) {
+    sigilSetPixel(bm, 8 - x, y, true);
+    sigilSetPixel(bm, x, 8 - y, true);
+    sigilSetPixel(bm, 8 - x, 8 - y, true);
+    sigilSetPixel(bm, y, x, true);
+    sigilSetPixel(bm, 8 - y, x, true);
+    sigilSetPixel(bm, y, 8 - x, true);
+    sigilSetPixel(bm, 8 - y, 8 - x, true);
+  } else if (symClass === 2) {
+    sigilSetPixel(bm, 8 - x, 8 - y, true);
+  } else {
+    if (((x + y) & 2) !== 0) {
+      const bx = x ^ 1;
+      if (bx >= 0 && bx < 9) sigilSetPixel(bm, bx, y, true);
+    }
+  }
+}
+
+function sigilLineRaw(bm, x0, y0, x1, y1) {
+  let dx = Math.abs(x1 - x0);
+  let dy = -Math.abs(y1 - y0);
+  let sx = x0 < x1 ? 1 : -1;
+  let sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (let i = 0; i < 32; i++) {
+    sigilSetPixel(bm, x0, y0, true);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = err * 2;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+function sigilLineSym(bm, symClass, x0, y0, x1, y1) {
+  let dx = Math.abs(x1 - x0);
+  let dy = -Math.abs(y1 - y0);
+  let sx = x0 < x1 ? 1 : -1;
+  let sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (let i = 0; i < 32; i++) {
+    sigilPlotSym(bm, symClass, x0, y0);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = err * 2;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+function sigilDrawAnchorFrame(bm, frame) {
+  if (frame === 1) {
+    for (let y = 0; y < 9; y++) {
+      for (let x = 0; x < 9; x++) {
+        if (Math.abs(x - 4) + Math.abs(y - 4) === 4) sigilSetPixel(bm, x, y, true);
+      }
+    }
+  } else if (frame === 2) {
+    for (let i = 2; i <= 6; i++) {
+      sigilSetPixel(bm, i, 1, true);
+      sigilSetPixel(bm, i, 7, true);
+      sigilSetPixel(bm, 1, i, true);
+      sigilSetPixel(bm, 7, i, true);
+    }
+  } else if (frame === 3) {
+    for (let y = 0; y < 9; y++) sigilSetPixel(bm, 4, y, true);
+  } else if (frame === 4) {
+    for (let x = 0; x < 9; x++) sigilSetPixel(bm, x, 4, true);
+  } else if (frame === 5) {
+    const pts = [[0,0],[1,0],[0,1]];
+    for (const [x, y] of pts) {
+      sigilSetPixel(bm, x, y, true);
+      sigilSetPixel(bm, 8 - x, y, true);
+      sigilSetPixel(bm, x, 8 - y, true);
+      sigilSetPixel(bm, 8 - x, 8 - y, true);
+    }
+  } else if (frame === 6) {
+    for (let x = 1; x <= 7; x++) sigilSetPixel(bm, x, 1, true);
+    sigilLineRaw(bm, 1, 1, 4, 7);
+    sigilLineRaw(bm, 7, 1, 4, 7);
+  } else if (frame === 7) {
+    for (let i = 1; i <= 7; i++) {
+      sigilSetPixel(bm, 4, i, true);
+      sigilSetPixel(bm, i, 4, true);
+    }
+  }
+}
+
+function generateSigilJS(seed, invertHeresy, seedB) {
+  seed = (seed >>> 0);
+  seedB = ((seedB || 0) >>> 0);
+  invertHeresy = !!invertHeresy;
+
+  const bm = new Uint8Array(11);
+  const symClass    = seed & 0x03;
+  const anchorFrame = (seed >>> 2) & 0x07;
+  const pathBits    = (seed >>> 5) & 0xFFFF;
+  let   diacritics  = (seed >>> 21) & 0x1F;
+  const modHint     = ((seed >>> 26) % 7) + 3;
+
+  // Step 7: Anchor frame before Kamea path
+  sigilDrawAnchorFrame(bm, anchorFrame);
+
+  // Step 8: Kamea Path Tracing (4..6 vertices)
+  const numVerts = 4 + (((pathBits >>> 14) & 0x03) % 3);
+  let s = ((seed ^ 0x9E3779B9) | 1) >>> 0;
+  const vx = new Uint8Array(6);
+  const vy = new Uint8Array(6);
+  for (let i = 0; i < numVerts; i++) {
+    s = xorshift32(s);
+    const px = (symClass === 1 || symClass === 0) ? (s % 5) : (s % 9);
+    let py = ((s >>> 4) % 9);
+    if (symClass === 1 && py > 4) py = 8 - py;
+    vx[i] = px;
+    vy[i] = py;
+  }
+  for (let i = 0; i + 1 < numVerts; i++) {
+    sigilLineSym(bm, symClass, vx[i], vy[i], vx[i + 1], vy[i + 1]);
+  }
+
+  // Step 9 & 10: Diacritics + Syncretic Fusion with seedB (exact match to sigil_gen.cpp)
+  if (seedB !== 0) {
+    diacritics = (diacritics | ((seedB >>> 21) & 0x1F)) >>> 0;
+    const tmpB = new Uint8Array(11);
+    sigilDrawAnchorFrame(tmpB, (seedB >>> 2) & 0x07);
+    for (let y = 0; y < 9; y++) {
+      for (let x = 0; x < 9; x++) {
+        if (((x + y) & 1) === 0 && sigilGetPixel(tmpB, x, y)) {
+          sigilSetPixel(bm, x, y, true);
+        }
+      }
+    }
+  }
+
+  // Apply 5-bit diacritics
+  if ((diacritics & 0x01) !== 0) {
+    sigilSetPixel(bm, 4, 4, false);
+    sigilSetPixel(bm, 3, 4, true);
+    sigilSetPixel(bm, 5, 4, true);
+    sigilSetPixel(bm, 4, 3, true);
+    sigilSetPixel(bm, 4, 5, true);
+  }
+  if ((diacritics & 0x02) !== 0) {
+    if ((seed & 0x10) === 0) {
+      sigilSetPixel(bm, 1, 1, true);
+      sigilSetPixel(bm, 7, 1, true);
+    } else {
+      sigilSetPixel(bm, 1, 7, true);
+      sigilSetPixel(bm, 7, 7, true);
+    }
+  }
+  if ((diacritics & 0x04) !== 0) {
+    const kOrbitX = [4, 8, 4, 0, 2, 6, 2, 6];
+    const kOrbitY = [0, 4, 8, 4, 0, 0, 8, 8];
+    const orbCount = (modHint % 4) + 2;
+    const orbOff = seed & 0x03;
+    for (let i = 0; i < orbCount; i++) {
+      const idx = (i + orbOff) & 0x07;
+      sigilSetPixel(bm, kOrbitX[idx], kOrbitY[idx], true);
+    }
+  }
+  if ((diacritics & 0x08) !== 0) {
+    sigilSetPixel(bm, 3, 0, true);
+    sigilSetPixel(bm, 5, 0, true);
+  }
+  if ((diacritics & 0x10) !== 0) {
+    sigilSetPixel(bm, 2, 8, true);
+    sigilSetPixel(bm, 4, 8, true);
+    sigilSetPixel(bm, 6, 8, true);
+  }
+
+  // Step 11: Heretical Inversion
+  if (invertHeresy) {
+    const flipped = new Uint8Array(11);
+    for (let y = 0; y < 9; y++) {
+      for (let x = 0; x < 9; x++) {
+        if (sigilGetPixel(bm, x, y)) {
+          sigilSetPixel(flipped, x, 8 - y, true);
+        }
+      }
+    }
+    bm.set(flipped);
+    sigilSetPixel(bm, 4, 4, false);
+    for (let i = 1; i <= 7; i++) {
+      if (i !== 4) sigilSetPixel(bm, i, i, true);
+    }
+  }
+
+  // Step 12: Legibility Constraint (strict 25%..55% fill -> 21 <= count <= 44 out of 81)
+  let count = sigilPopcount(bm);
+  let guard = 0;
+  while (count < 21 && guard < 512) {
+    guard++;
+    s = xorshift32(s);
+    const px = s % 9;
+    const py = (s >>> 4) % 9;
+    if (!sigilGetPixel(bm, px, py)) {
+      sigilSetPixel(bm, px, py, true);
+      count++;
+      const mx = 8 - px;
+      if (count < 21 && symClass !== 3 && !sigilGetPixel(bm, mx, py)) {
+        sigilSetPixel(bm, mx, py, true);
+        count++;
+      }
+    }
+  }
+  for (let y = 1; y < 8 && count < 21; y++) {
+    for (let x = 1; x < 8 && count < 21; x++) {
+      if (!sigilGetPixel(bm, x, y)) {
+        sigilSetPixel(bm, x, y, true);
+        count++;
+      }
+    }
+  }
+
+  guard = 0;
+  while (count > 44 && guard < 512) {
+    guard++;
+    s = xorshift32(s);
+    const px = s % 9;
+    const py = (s >>> 4) % 9;
+    if (!sigilGetPixel(bm, px, py)) continue;
+
+    const outerOrEven = (px === 0 || px === 8 || py === 0 || py === 8 ||
+                         (((px & 1) === 0) && ((py & 1) === 0)));
+    if (guard < 256 && !outerOrEven) continue;
+
+    sigilSetPixel(bm, px, py, false);
+    count--;
+    const mx = 8 - px;
+    if (count > 44 && symClass !== 3 && mx !== px && sigilGetPixel(bm, mx, py)) {
+      sigilSetPixel(bm, mx, py, false);
+      count--;
+    }
+  }
+  for (let y = 0; y < 9 && count > 44; y++) {
+    for (let x = 0; x < 9 && count > 44; x++) {
+      if (sigilGetPixel(bm, x, y)) {
+        sigilSetPixel(bm, x, y, false);
+        count--;
+      }
+    }
+  }
+  return bm;
+}
+
+function generateGroundSigil15x15JS(seed, invertHeresy, seedB) {
+  seed = (seed >>> 0);
+  invertHeresy = !!invertHeresy;
+  const rows = new Uint16Array(15);
+  const bm = generateSigilJS(seed, invertHeresy, seedB);
+
+  for (let y = 0; y < 9; y++) {
+    for (let x = 0; x < 9; x++) {
+      if (sigilGetPixel(bm, x, y)) {
+        rows[y + 3] |= (1 << (x + 3));
+      }
+    }
+  }
+
+  const frameStyle = (seed >>> 2) & 0x03;
+  rows[0]  |= (1 << 7);
+  rows[14] |= (1 << 7);
+  rows[7]  |= (1 << 0) | (1 << 14);
+
+  if (frameStyle === 0 || frameStyle === 2) {
+    const kRingX = [5, 9, 3, 11, 1, 13, 1, 13, 0, 14, 0, 14, 3, 11, 5, 9];
+    const kRingY = [0, 0, 1, 1,  3, 3, 11, 11, 5, 5,  9, 9, 13, 13, 14, 14];
+    for (let i = 0; i < 16; i++) {
+      rows[kRingY[i]] |= (1 << kRingX[i]);
+    }
+  } else {
+    rows[1]  |= (1 << 1) | (1 << 2) | (1 << 12) | (1 << 13);
+    rows[2]  |= (1 << 1) | (1 << 13);
+    rows[12] |= (1 << 1) | (1 << 13);
+    rows[13] |= (1 << 1) | (1 << 2) | (1 << 12) | (1 << 13);
+    rows[0]  |= (1 << 6) | (1 << 8);
+    rows[14] |= (1 << 6) | (1 << 8);
+  }
+
+  if (invertHeresy) {
+    rows[1]  |= (1 << 1);
+    rows[2]  |= (1 << 2);
+    rows[12] |= (1 << 12);
+    rows[13] |= (1 << 13);
+  }
+  return rows;
+}
+
+function renderSigilCanvas(canvas, seed, invertHeresy, seedB, fgColor, bgColor) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = bgColor || '#0b0d10';
+  ctx.fillRect(0, 0, w, h);
+  if (!seed) return;
+  const bm = generateSigilJS(seed, invertHeresy, seedB);
+  const cell = Math.floor(Math.min(w, h) / 9);
+  const ox = Math.floor((w - cell * 9) / 2);
+  const oy = Math.floor((h - cell * 9) / 2);
+  ctx.fillStyle = fgColor || '#c792ea';
+  for (let y = 0; y < 9; y++) {
+    for (let x = 0; x < 9; x++) {
+      if (sigilGetPixel(bm, x, y)) {
+        ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+      }
+    }
+  }
+}
+
+function isSacredCoord(cult, x, y) {
+  if (!cult) return false;
+  const M = Math.max(3, Math.min(9, Number(cult.gm) || 3));
+  const K = (Number(cult.gk) || 0) % M;
+  const rule = Number(cult.gr) || 0;
+  if (rule === 0) return ((x + y) % M) === K;
+  if (rule === 1) return ((x * y) % M) === K;
+  if (rule === 2) return (PRIMES.has(x) || PRIMES.has(y)) && PRIMES.has(x + y);
+  if (rule === 3) return ((x ^ y) & 1) === (K & 1);
+  return false;
+}
+
+/* ============================================================================
+ * 3. Application State & Format Helpers
+ * ========================================================================== */
+const state = {
+  snap: null,
+  lastSnapMs: 0,
+  ws: null,
+  wsLive: false,
+  wsRetryMs: 1500,
+  pollTimer: null,
+  activeTool: 'inspect',
+  showGrid: true,
+  heatmapCultId: -1,
+  selectedCreatureId: 0,
+  selectedTile: null,
+  hoverTile: null,
+  activeTab: 'politics',
+  cultFilter: 'all',
+  chronCat: -1,
+  chronQuery: '',
+  screenSleeping: false,
+  palettes: DEFAULT_PALETTES.map(p => p.slice()),
+  animFrame: 0,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  dragging: false,
+  dragMoved: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  dragPanX0: 0,
+  dragPanY0: 0,
+  fxRings: []
+};
+
+function escHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function popcount16(v) {
+  let n = (v >>> 0) & 0xFFFF;
+  let c = 0;
+  while (n) { n &= (n - 1); c++; }
+  return c;
+}
+
+function fmtDuration(sec) {
+  sec = Math.max(0, Math.floor(Number(sec) || 0));
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = v => (v < 10 ? '0' + v : String(v));
+  return `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+}
+
+function fmtUtc(epochSec) {
+  if (!epochSec || epochSec <= 0) return 'OFFLINE EPOCH';
+  const dt = new Date(epochSec * 1000);
+  return dt.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+}
+
+function fmtHex32(v) {
+  return '0x' + ((v >>> 0).toString(16).toUpperCase().padStart(8, '0'));
+}
+
+function showToast(msg, kind) {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.remove(); }, 3400);
+}
+
+function unpackTile(raw) {
+  const v = (raw >>> 0);
+  return {
+    terrain: v & 0x0F,
+    resType: (v >>> 4) & 0x03,
+    resAmt: (v >>> 6) & 0x03,
+    bldgId: (v >>> 8) & 0x3F,
+    bldgState: (v >>> 14) & 0x03,
+    touchCharge: (v >>> 16) & 0xFF,
+    variant: (v >>> 24) & 0x0F,
+    ownerTribe: (v >>> 28) & 0x0F
+  };
+}
+
+function getTribeById(id) {
+  if (!state.snap || !Array.isArray(state.snap.tr)) return null;
+  return state.snap.tr.find(t => t.id === id) || null;
+}
+
+function getCultById(id) {
+  if (!state.snap || !Array.isArray(state.snap.cu)) return null;
+  return state.snap.cu.find(c => c.id === id) || null;
+}
+
+function tribeColor(id) {
+  if (id == null || id === 255 || id === 15) return '#8b949e';
+  const t = getTribeById(id);
+  const idx = (t && typeof t.col === 'number') ? t.col : id;
+  return TRIBE_COLORS[Math.abs(idx) % TRIBE_COLORS.length];
+}
+
+/* ============================================================================
+ * 4. Networking: WebSocket + Polling Fallback + REST API Helpers
+ * ========================================================================== */
+function setConnStatus(mode, label) {
+  const pill = document.getElementById('wsPill');
+  const txt = document.getElementById('wsText');
+  pill.className = 'pill ' + mode;
+  txt.textContent = label;
+}
+
+async function apiJson(url, opts) {
+  try {
+    const res = await fetch(url, opts);
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`HTTP ${res.status}${txt ? ': ' + txt.slice(0, 80) : ''}`);
+    }
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('application/json')) return await res.json();
+    const text = await res.text();
+    try { return JSON.parse(text); } catch (_) { return { ok: true, text }; }
+  } catch (err) {
+    showToast(`Uplink error (${url}): ${err.message}`, 'err');
+    return null;
+  }
+}
+
+async function sendCmd(cmdCode, params) {
+  const body = Object.assign(
+    { cmd: cmdCode, sec: 0, x: 0, y: 0, a0: 0, a1: 0, a16: 0, txt: '' },
+    params || {}
+  );
+  const res = await apiJson('/api/cmd', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (res) {
+    if (!state.wsLive) fetchStateOnce();
+  }
+  return res;
+}
+
+async function fetchStateOnce() {
+  try {
+    const res = await fetch('/api/state', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data && data.hdr) {
+      onSnapshot(data);
+      if (!state.wsLive) setConnStatus('warn', 'POLLING');
+    }
+  } catch (_) {
+    if (!state.wsLive) setConnStatus('err', 'OFFLINE');
+  }
+}
+
+function connectWs() {
+  if (!location.host) {
+    setConnStatus('err', 'LOCAL FILE');
+    return;
+  }
+  const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+  const url = `${proto}${location.host}/ws`;
+  let ws;
+  try {
+    ws = new WebSocket(url);
+  } catch (_) {
+    setConnStatus('err', 'OFFLINE');
+    scheduleWsReconnect();
+    return;
+  }
+  state.ws = ws;
+  ws.onopen = () => {
+    state.wsLive = true;
+    state.wsRetryMs = 1500;
+    setConnStatus('ok', 'LIVE WS');
+  };
+  ws.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg && msg.hdr) onSnapshot(msg);
+    } catch (_) {
+      // Ignore malformed frame
+    }
+  };
+  ws.onerror = () => {
+    try { ws.close(); } catch (_) {}
+  };
+  ws.onclose = () => {
+    state.wsLive = false;
+    setConnStatus('warn', 'RECONNECTING');
+    scheduleWsReconnect();
+  };
+}
+
+function scheduleWsReconnect() {
+  const wait = state.wsRetryMs;
+  state.wsRetryMs = Math.min(5000, Math.floor(state.wsRetryMs * 1.4));
+  setTimeout(() => {
+    if (!state.wsLive) connectWs();
+  }, wait);
+}
+
+/* ============================================================================
+ * 5. Universe Chronometer (1s Client-Side Tick + Popover + Rewind Badge)
+ * ========================================================================== */
+function updateChronometerTick() {
+  const snap = state.snap;
+  if (!snap || !snap.hdr) return;
+  const h = snap.hdr;
+  const deltaSec = state.lastSnapMs ? Math.max(0, Math.floor((Date.now() - state.lastSnapMs) / 1000)) : 0;
+  const liveUp = (Number(h.up) || 0) + (state.wsLive ? deltaSec : 0);
+  const cyc = Number(h.cyc) || 0;
+  const internalYr = Math.floor(cyc / 60);
+
+  document.getElementById('chronoAge').textContent = `UNIVERSE AGE: ${fmtDuration(liveUp)}`;
+  document.getElementById('chronoInt').textContent =
+    `INTERNAL TIME: Yr ${internalYr.toLocaleString('en-US')} \u2022 Cycle ${cyc.toLocaleString('en-US')}`;
+
+  const gen = Number(h.gen) || 0;
+  const nowUtc = Math.floor(Date.now() / 1000);
+  document.getElementById('popGen').textContent = fmtUtc(gen);
+  if (gen > 0 && nowUtc >= gen) {
+    const calAge = nowUtc - gen;
+    const stasis = Math.max(0, calAge - liveUp);
+    document.getElementById('popCalAge').textContent = fmtDuration(calAge);
+    document.getElementById('popStasis').textContent = fmtDuration(stasis);
+  } else {
+    document.getElementById('popCalAge').textContent = 'UNSYNCED (OFFLINE EPOCH)';
+    document.getElementById('popStasis').textContent = 'UNSYNCED';
+  }
+  document.getElementById('popUptime').textContent = fmtDuration(liveUp);
+  document.getElementById('popPower').textContent = String(h.pwr || 0);
+
+  const tepoch = (Number(h.tepoch) || liveUp) + (state.wsLive ? deltaSec : 0);
+  const rew = Number(h.rew) || 0;
+  document.getElementById('popTrueEpoch').textContent = fmtDuration(tepoch);
+  document.getElementById('popRewinds').textContent = String(rew);
+  document.getElementById('popExtinctions').textContent = String(h.ext || 0);
+  document.getElementById('popRep').textContent = String(h.rep || 0);
+
+  const badge = document.getElementById('rewindBadge');
+  if (rew > 0) {
+    badge.classList.add('visible');
+    document.getElementById('rewindText').textContent = `BRANCH TIMELINE \u2022 REWINDS: ${rew}`;
+    document.getElementById('trueEpochText').textContent = `TRUE EPOCH: ${fmtDuration(tepoch)}`;
+  } else {
+    badge.classList.remove('visible');
+  }
+}
+
+/* ============================================================================
+ * 6. Snapshot Dispatcher & Header Telemetry
+ * ========================================================================== */
+function onSnapshot(snap) {
+  state.snap = snap;
+  state.lastSnapMs = Date.now();
+  const h = snap.hdr || {};
+
+  // Header Pills
+  const eraIdx = Math.max(0, Math.min(3, Number(h.era) || 0));
+  document.getElementById('eraPill').textContent = `ERA ${eraIdx} \u2022 ${ERAS[eraIdx].toUpperCase()}`;
+  const dp = Number(h.dp != null ? h.dp : 96);
+  const todPill = document.getElementById('todPill');
+  if (h.ecl) {
+    todPill.textContent = 'ECLIPSE';
+    todPill.className = 'pill purple';
+  } else if (dp >= 204) {
+    todPill.textContent = 'NIGHT';
+    todPill.className = 'pill cyan';
+  } else if (dp < 40) {
+    todPill.textContent = 'DAWN';
+    todPill.className = 'pill warn';
+  } else if (dp >= 166) {
+    todPill.textContent = 'DUSK';
+    todPill.className = 'pill warn';
+  } else {
+    todPill.textContent = 'DAY';
+    todPill.className = 'pill ok';
+  }
+  document.getElementById('seedPill').textContent = `SEED ${fmtHex32(h.seed || 0)}`;
+  document.getElementById('ldrPill').textContent = `LDR ${h.ldr != null ? h.ldr : '--'}`;
+  document.getElementById('eclPill').style.display = h.ecl ? 'inline-flex' : 'none';
+  document.getElementById('heapPill').textContent = `HEAP ${h.heap ? Math.round(h.heap / 1024) + ' KB' : '--'}`;
+  const sdPill = document.getElementById('sdPill');
+  sdPill.textContent = h.sd ? 'SD OK' : 'LFS ONLY';
+  sdPill.className = 'pill ' + (h.sd ? 'ok' : '');
+
+  // Time Scale Buttons
+  document.querySelectorAll('#speedBtns button').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.spd) === Number(h.spd));
+  });
+
+  // Update dynamic selects (Gematria cult list & Broadcast signal/sigil list)
+  syncDynamicSelectors(snap);
+
+  // Update Chronometer
+  updateChronometerTick();
+
+  // Render Observatory panels
+  renderWorldMap(snap);
+  renderSectorCanvas();
+  renderInspector();
+  renderPetitionsAndMeta(snap);
+
+  // Update tab counts & active Deep Anthropology tab
+  updateTabCounts(snap);
+  renderActiveTab(snap);
+}
+
+function syncDynamicSelectors(snap) {
+  const cults = Array.isArray(snap.cu) ? snap.cu.filter(c => c.act > 0) : [];
+
+  // Gematria heatmap dropdown
+  const gemSel = document.getElementById('gematriaSelect');
+  const prevGem = String(state.heatmapCultId);
+  const gemSig = cults.map(c => `${c.id}:${c.nm}:${c.act}`).join('|');
+  if (gemSel.dataset.sig !== gemSig) {
+    gemSel.dataset.sig = gemSig;
+    let html = '<option value="-1">Heatmap: OFF</option>';
+    for (const c of cults) {
+      const tag = c.act === 2 ? ' [EXT]' : '';
+      html += `<option value="${c.id}">#${c.id} ${escHtml(c.nm || 'Cult')}${tag}</option>`;
+    }
+    gemSel.innerHTML = html;
+    if ([...gemSel.options].some(o => o.value === prevGem)) {
+      gemSel.value = prevGem;
+    } else {
+      gemSel.value = '-1';
+      state.heatmapCultId = -1;
+    }
+  }
+
+  // Signal / Cult Sigil Broadcast dropdown
+  const sigSel = document.getElementById('signalChoiceSel');
+  const prevSigVal = sigSel.value;
+  if (sigSel.dataset.sig !== gemSig) {
+    sigSel.dataset.sig = gemSig;
+    let html = '';
+    for (let i = 0; i < SIGNALS.length; i++) {
+      html += `<option value="${i}">${SIGNALS[i]}</option>`;
+    }
+    for (const c of cults) {
+      const code = 0x80 | (c.id & 0x7F);
+      html += `<option value="${code}">Sigil #${c.id}: ${escHtml(c.nm || 'Cult')}</option>`;
+    }
+    sigSel.innerHTML = html;
+    if ([...sigSel.options].some(o => o.value === prevSigVal)) {
+      sigSel.value = prevSigVal;
+    }
+  }
+}
+
+/* ============================================================================
+ * 7. 3x3 Bird's-Eye World Map + Bridges + Caravan/Tributary SVG Overlays
+ * ========================================================================== */
+function initWorldMapSkeleton() {
+  const grid = document.getElementById('worldMapGrid');
+  grid.innerHTML = '';
+  // 5x5 grid: even rows/cols = sectors (0..8), odd cols in even rows = H bridges (0..5), odd rows in even cols = V bridges (6..11)
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const isEvenR = (r % 2 === 0);
+      const isEvenC = (c % 2 === 0);
+      if (isEvenR && isEvenC) {
+        const secId = (r / 2) * 3 + (c / 2);
+        const card = document.createElement('div');
+        card.className = 'sec-card';
+        card.id = `secCard-${secId}`;
+        card.dataset.sec = String(secId);
+        card.innerHTML = `
+          <div class="sec-top">
+            <span class="sec-id">S${secId} <span class="bio-dot" id="sBioDot-${secId}"></span><span id="sBioTxt-${secId}">--</span></span>
+            <span class="sec-wx" id="sWx-${secId}" style="display:none;"></span>
+          </div>
+          <div class="sec-mid">
+            <div class="sec-stats">
+              <span>Pop: <strong id="sPop-${secId}">0</strong> &bull; E<span id="sEra-${secId}">0</span></span>
+              <span>Alc: <strong id="sAlc-${secId}">0</strong> &bull; B:<span id="sBldg-${secId}">0</span></span>
+            </div>
+            <div class="sec-sigil-box"><canvas id="sSig-${secId}" width="27" height="27"></canvas></div>
+          </div>
+          <div class="sec-bot">
+            <span class="gov-tag" id="sGov-${secId}">--</span>
+            <span class="arch-tag" id="sArch-${secId}">--</span>
+          </div>`;
+        card.addEventListener('click', () => {
+          sendCmd(CMD.SELECT_SECTOR, { a0: secId, sec: secId });
+          if (state.snap && state.snap.hdr) {
+            state.snap.hdr.act = secId;
+            renderWorldMap(state.snap);
+          }
+        });
+        grid.appendChild(card);
+      } else if (isEvenR && !isEvenC) {
+        // Horizontal bridge: row/2 * 2 + (c-1)/2 -> 0..5
+        const bIdx = (r / 2) * 2 + ((c - 1) / 2);
+        const btn = document.createElement('button');
+        btn.className = 'bridge-btn horiz';
+        btn.id = `brBtn-${bIdx}`;
+        btn.title = `Toggle Bridge #${bIdx} (S${BRIDGE_ENDPOINTS[bIdx][0]} <-> S${BRIDGE_ENDPOINTS[bIdx][1]})`;
+        btn.textContent = '=';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sendCmd(CMD.TOGGLE_BRIDGE, { a0: bIdx });
+        });
+        grid.appendChild(btn);
+      } else if (!isEvenR && isEvenC) {
+        // Vertical bridge: 6 + ((r-1)/2)*3 + (c/2) -> 6..11
+        const bIdx = 6 + ((r - 1) / 2) * 3 + (c / 2);
+        const btn = document.createElement('button');
+        btn.className = 'bridge-btn vert';
+        btn.id = `brBtn-${bIdx}`;
+        btn.title = `Toggle Bridge #${bIdx} (S${BRIDGE_ENDPOINTS[bIdx][0]} <-> S${BRIDGE_ENDPOINTS[bIdx][1]})`;
+        btn.textContent = '||';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sendCmd(CMD.TOGGLE_BRIDGE, { a0: bIdx });
+        });
+        grid.appendChild(btn);
+      } else {
+        const spacer = document.createElement('div');
+        grid.appendChild(spacer);
+      }
+    }
+  }
+}
+
+function renderWorldMap(snap) {
+  const secs = Array.isArray(snap.sec) ? snap.sec : [];
+  const h = snap.hdr || {};
+  const brMask = Number(h.br) || 0;
+  let totalPop = 0;
+
+  for (let i = 0; i < 9; i++) {
+    const s = secs.find(x => x.id === i) || secs[i] || { id: i, bio: 0, wx: 0, pop: 0, bldg: 0 };
+    totalPop += Number(s.pop) || 0;
+    const card = document.getElementById(`secCard-${i}`);
+    if (!card) continue;
+    card.classList.toggle('selected', Number(h.act) === i);
+
+    const bio = Math.max(0, Math.min(4, Number(s.bio) || 0));
+    document.getElementById(`sBioDot-${i}`).style.background = BIOME_ACCENT[bio];
+    document.getElementById(`sBioTxt-${i}`).textContent = BIOMES[bio];
+
+    const wx = Number(s.wx) || 0;
+    const wxEl = document.getElementById(`sWx-${i}`);
+    if (wx > 0) {
+      wxEl.style.display = 'inline-block';
+      wxEl.textContent = WEATHERS[wx] || 'Wx';
+    } else {
+      wxEl.style.display = 'none';
+    }
+
+    const tr = (s.tr != null && s.tr !== 255) ? getTribeById(s.tr) : null;
+    const era = tr ? (Number(tr.era) || 0) : (Number(h.era) || 0);
+    const alcCount = tr ? popcount16(tr.alc || 0) : ((s.alc || 0) <= 16 ? (s.alc || 0) : popcount16(s.alc || 0));
+
+    document.getElementById(`sPop-${i}`).textContent = String(s.pop || 0);
+    document.getElementById(`sEra-${i}`).textContent = String(era);
+    document.getElementById(`sAlc-${i}`).textContent = String(alcCount);
+    document.getElementById(`sBldg-${i}`).textContent = String(s.bldg || 0);
+    document.getElementById(`sGov-${i}`).textContent = tr || s.tr !== 255 ? (GOV_SHORT[s.gov] || '--') : 'Wild';
+    document.getElementById(`sArch-${i}`).textContent = tr || s.tr !== 255 ? `${ARCHETYPES[s.arch] || '--'} ${s.aw || 0}%` : '--';
+
+    // Tiny live 9x9 sigil preview
+    const sigCanvas = document.getElementById(`sSig-${i}`);
+    const cult = (s.cult != null && s.cult !== 255) ? getCultById(s.cult) : null;
+    const sigSeed = (s.sig >>> 0) || (cult ? (cult.seed >>> 0) : 0);
+    const sigInv = s.sig_inv != null ? !!s.sig_inv : (cult ? !!(cult.mf & 1) : false);
+    const sigB = (s.sig_b >>> 0) || (cult ? (cult.seedb >>> 0) : 0);
+    renderSigilCanvas(sigCanvas, sigSeed, sigInv, sigB, sigInv ? '#f07178' : '#c792ea', '#0c0e11');
+  }
+
+  document.getElementById('worldPopBadge').textContent = `POP ${totalPop}`;
+
+  // Bridges
+  for (let b = 0; b < 12; b++) {
+    const btn = document.getElementById(`brBtn-${b}`);
+    if (!btn) continue;
+    const isOpen = ((brMask & (1 << b)) !== 0);
+    btn.classList.toggle('open', isOpen);
+    btn.textContent = isOpen ? (b < 6 ? '\u2194' : '\u2195') : '\u00d7';
+  }
+
+  // SVG Caravan & Tributary Overlay Lines
+  const svg = document.getElementById('worldMapSvg');
+  const centerOf = (secId) => ({
+    x: (secId % 3) * 100 + 50,
+    y: Math.floor(secId / 3) * 100 + 50
+  });
+  let svgHtml = `
+    <defs>
+      <marker id="ovlArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#e6b450"></path>
+      </marker>
+    </defs>`;
+  const drawnTrade = new Set();
+  const tribes = Array.isArray(snap.tr) ? snap.tr : [];
+  for (const s of secs) {
+    const p1 = centerOf(s.id);
+    // Barter caravan links (from sector trd or tribe tp)
+    const tr = (s.tr != null && s.tr !== 255) ? tribes.find(x => x.id === s.tr) : null;
+    const trdTribe = (s.trd != null && s.trd !== 255) ? s.trd : (tr && tr.tp !== 255 ? tr.tp : 255);
+    if (trdTribe !== 255) {
+      const partnerTr = tribes.find(x => x.id === trdTribe);
+      const partnerSec = partnerTr ? partnerTr.sec : (trdTribe < 9 ? trdTribe : 255);
+      if (partnerSec < 9 && partnerSec !== s.id) {
+        const key = s.id < partnerSec ? `${s.id}-${partnerSec}` : `${partnerSec}-${s.id}`;
+        if (!drawnTrade.has(key)) {
+          drawnTrade.add(key);
+          const p2 = centerOf(partnerSec);
+          svgHtml += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#58d1eb" stroke-width="2" stroke-dasharray="5 4" stroke-opacity="0.72"></line>`;
+        }
+      }
+    }
+    // Tributary Overlord -> Vassal solid amber arrow
+    const ovlTribe = (s.ovl != null && s.ovl !== 255) ? s.ovl : (tr && tr.ovl !== 255 ? tr.ovl : 255);
+    if (ovlTribe !== 255) {
+      const lordTr = tribes.find(x => x.id === ovlTribe);
+      const lordSec = lordTr ? lordTr.sec : (ovlTribe < 9 ? ovlTribe : 255);
+      if (lordSec < 9 && lordSec !== s.id) {
+        const pLord = centerOf(lordSec);
+        const mx = pLord.x + (p1.x - pLord.x) * 0.78;
+        const my = pLord.y + (p1.y - pLord.y) * 0.78;
+        svgHtml += `<line x1="${pLord.x}" y1="${pLord.y}" x2="${mx}" y2="${my}" stroke="#e6b450" stroke-width="2" stroke-opacity="0.82" marker-end="url(#ovlArrow)"></line>`;
+      }
+    }
+  }
+  svg.innerHTML = svgHtml;
+}
+
+/* ============================================================================
+ * 8. Live Zoomed 20x13 Pixel-Art Sector Canvas Renderer
+ * ========================================================================== */
+function clampCanvasPan() {
+  const maxX = Math.max(0, (state.zoom - 1) * 200);
+  const maxY = Math.max(0, (state.zoom - 1) * 130);
+  state.panX = Math.max(-maxX, Math.min(maxX, state.panX));
+  state.panY = Math.max(-maxY, Math.min(maxY, state.panY));
+}
+
+function setCanvasZoom(nextZoom) {
+  state.zoom = Math.max(0.75, Math.min(3.0, Math.round(nextZoom * 4) / 4));
+  if (state.zoom <= 1) { state.panX = 0; state.panY = 0; }
+  else clampCanvasPan();
+  const lbl = document.getElementById('zoomLabel');
+  if (lbl) lbl.textContent = state.zoom.toFixed(state.zoom % 1 === 0 ? 1 : 2) + 'x';
+  const cv = document.getElementById('sectorCanvas');
+  if (cv) cv.style.cursor = state.zoom > 1 ? 'grab' : 'crosshair';
+  renderSectorCanvas();
+}
+
+function spawnCanvasFx(x, y, color) {
+  state.fxRings.push({ x, y, color: color || '#38bdf8', life: 12 });
+}
+
+function renderSectorCanvas() {
+  const canvas = document.getElementById('sectorCanvas');
+  const ctx = canvas.getContext('2d');
+  const T = 20; // 20x20 px per tile -> 400x260
+  ctx.fillStyle = '#090d12';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const snap = state.snap;
+  if (!snap || !snap.act_sec) return;
+  const act = snap.act_sec;
+  const secId = Number(act.id != null ? act.id : (snap.hdr ? snap.hdr.act : 4));
+  const secMeta = (Array.isArray(snap.sec) ? snap.sec.find(s => s.id === secId) : null) || { bio: 0, wx: 0, pop: 0 };
+  const bio = Math.max(0, Math.min(4, Number(secMeta.bio) || 0));
+  const pal = state.palettes[bio] || DEFAULT_PALETTES[0];
+  const dp = Number(snap.hdr && snap.hdr.dp != null ? snap.hdr.dp : 96);
+
+  document.getElementById('activeSecTitle').textContent =
+    `Sector ${secId} \u2022 ${BIOMES[bio]} \u2022 ${WEATHERS[secMeta.wx || 0] || 'Clear'} \u2022 Pop ${secMeta.pop || 0}`;
+
+  const rawTiles = Array.isArray(act.tiles) ? act.tiles : [];
+  const tiles = new Array(260);
+  for (let i = 0; i < 260; i++) tiles[i] = unpackTile(rawTiles[i] || 0);
+  const tileAt = (x, y) => (x >= 0 && x < 20 && y >= 0 && y < 13) ? tiles[y * 20 + x] : null;
+
+  const creatures = Array.isArray(act.cr) ? act.cr : [];
+  const sleeperTiles = new Set();
+  for (const cr of creatures) {
+    if (Number(cr.st) === 16) {
+      const t = tileAt(cr.x || 0, cr.y || 0);
+      if (t && t.bldgId > 0 && t.bldgId !== 16) {
+        sleeperTiles.add((cr.y || 0) * 20 + (cr.x || 0));
+      }
+    }
+  }
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(200 + state.panX, 130 + state.panY);
+  ctx.scale(state.zoom, state.zoom);
+  ctx.translate(-200, -130);
+
+  // 1. Terrain Layer (mapped to CYD 16-color semantic palette indices 0..15)
+  for (let y = 0; y < 13; y++) {
+    for (let x = 0; x < 20; x++) {
+      const t = tiles[y * 20 + x];
+      const px = x * T;
+      const py = y * T;
+      let fill = pal[2];
+      switch (t.terrain) {
+        case 0: fill = pal[2]; break; // Soil (deep ground)
+        case 1: fill = (t.variant & 1) ? pal[4] : pal[3]; break; // Grass
+        case 2: fill = pal[12]; break; // Water (secondary teal/water)
+        case 3: fill = pal[6]; break; // Stone
+        case 4: fill = (t.variant & 1) ? pal[4] : pal[3]; break; // Sand
+        case 5: fill = (t.variant & 1) ? pal[4] : pal[3]; break; // Mycelium
+        case 6: fill = pal[3]; break; // Circuit Pad
+        case 7: fill = pal[2]; break; // Paved Path (base + autotile below)
+        case 8: fill = pal[6]; break; // Quarantine Wall
+        case 9: fill = '#42242a'; break; // Locked Bridge
+        case 10: fill = '#214034'; break; // Open Bridge
+        case 11: fill = pal[2]; break; // Touch Scar
+        case 12: fill = '#524523'; break; // Alchemy Blight
+        case 13: fill = pal[1]; break; // Reality Anomaly
+        case 14: fill = pal[6]; break; // Ruin Floor
+        case 15: fill = pal[1]; break; // Void
+      }
+      ctx.fillStyle = fill;
+      ctx.fillRect(px, py, T, T);
+
+      // Subtle texture flecks by variant
+      if (t.terrain === 1 || t.terrain === 5 || t.terrain === 4) {
+        ctx.fillStyle = pal[5];
+        ctx.globalAlpha = 0.55;
+        ctx.fillRect(px + ((t.variant * 5) % 14) + 2, py + ((t.variant * 7) % 14) + 2, 2, 2);
+        ctx.globalAlpha = 1;
+      } else if (t.terrain === 2) {
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        const wx = (x * 3 + y * 5 + Math.floor(state.animFrame / 4)) % 10;
+        ctx.fillRect(px + 2 + (wx % 8), py + 6, 6, 2);
+        ctx.fillRect(px + 4, py + 13, 5, 2);
+      } else if (t.terrain === 6) {
+        ctx.fillStyle = pal[14];
+        ctx.globalAlpha = 0.32;
+        ctx.fillRect(px + 2, py + 2, T - 4, 1);
+        ctx.fillRect(px + 2, py + T - 3, T - 4, 1);
+        ctx.fillRect(px + 9, py + 2, 2, T - 4);
+        ctx.globalAlpha = 1;
+      } else if (t.terrain === 7) {
+        // Autotiled Paved Path
+        ctx.fillStyle = pal[7];
+        ctx.fillRect(px + 5, py + 5, 10, 10);
+        const n = tileAt(x, y - 1), s = tileAt(x, y + 1), w = tileAt(x - 1, y), e = tileAt(x + 1, y);
+        if (n && (n.terrain === 7 || n.terrain === 10)) ctx.fillRect(px + 5, py, 10, 6);
+        if (s && (s.terrain === 7 || s.terrain === 10)) ctx.fillRect(px + 5, py + 14, 10, 6);
+        if (w && (w.terrain === 7 || w.terrain === 10)) ctx.fillRect(px, py + 5, 6, 10);
+        if (e && (e.terrain === 7 || e.terrain === 10)) ctx.fillRect(px + 14, py + 5, 6, 10);
+      } else if (t.terrain === 8) {
+        // Autotiled Quarantine Wall
+        ctx.fillStyle = pal[6];
+        ctx.fillRect(px + 1, py + 1, T - 2, T - 2);
+        ctx.fillStyle = pal[8];
+        ctx.fillRect(px + 2, py + 2, T - 4, 4);
+        ctx.fillStyle = pal[1];
+        ctx.fillRect(px + 2, py + T - 4, T - 4, 2);
+      } else if (t.terrain === 9) {
+        ctx.fillStyle = '#f07178';
+        ctx.fillRect(px + 3, py + 8, 14, 4);
+      } else if (t.terrain === 10) {
+        ctx.fillStyle = '#7ee787';
+        ctx.fillRect(px + 3, py + 8, 14, 4);
+      } else if (t.terrain === 12) {
+        ctx.fillStyle = '#9c8338';
+        ctx.fillRect(px + 4, py + 4, 4, 4);
+        ctx.fillRect(px + 12, py + 11, 4, 4);
+      } else if (t.terrain === 13) {
+        // Reality Anomaly iridescent shimmer
+        const hue = (x * 23 + y * 37 + state.animFrame * 8) % 360;
+        ctx.fillStyle = `hsla(${hue}, 82%, 66%, 0.55)`;
+        ctx.fillRect(px + 2, py + 2, T - 4, T - 4);
+        ctx.fillStyle = pal[15];
+        ctx.fillRect(px + 9, py + 9, 2, 2);
+      } else if (t.terrain === 14) {
+        ctx.fillStyle = pal[7];
+        ctx.fillRect(px + 2, py + 2, 6, 6);
+        ctx.fillRect(px + 11, py + 10, 7, 7);
+      }
+
+      // Touch Scar glow overlay
+      if (t.terrain === 11 || t.touchCharge > 20) {
+        const alpha = Math.min(0.65, Math.max(t.terrain === 11 ? 0.38 : 0, t.touchCharge / 320));
+        ctx.fillStyle = pal[15];
+        ctx.globalAlpha = alpha;
+        ctx.fillRect(px + 2, py + 2, T - 4, T - 4);
+        ctx.globalAlpha = 1;
+      }
+
+      // Optional subtle tile grid
+      if (state.showGrid) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1);
+      }
+    }
+  }
+
+  // 2. Gematria Sacred Coordinate Heatmap Overlay
+  const hmCult = state.heatmapCultId >= 0 ? getCultById(state.heatmapCultId) : null;
+  const hmReadout = document.getElementById('heatmapReadout');
+  if (hmCult) {
+    hmReadout.textContent = `GEMATRIA: ${GEM_RULES[hmCult.gr] || '?'} (M=${hmCult.gm}, K=${hmCult.gk})`;
+    ctx.fillStyle = 'rgba(199, 146, 234, 0.24)';
+    ctx.strokeStyle = 'rgba(199, 146, 234, 0.75)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y < 13; y++) {
+      for (let x = 0; x < 20; x++) {
+        if (isSacredCoord(hmCult, x, y)) {
+          ctx.fillRect(x * T + 1, y * T + 1, T - 2, T - 2);
+          ctx.strokeRect(x * T + 1.5, y * T + 1.5, T - 3, T - 3);
+        }
+      }
+    }
+  } else {
+    hmReadout.textContent = '';
+  }
+
+  // 3. Ground-Etched 15x15 Sigils & Ley Lines (overlays)
+  const ov = act.ov || {};
+  const etched = Array.isArray(ov.es) ? ov.es : [];
+  for (const e of etched) {
+    const seed = (e.seed != null ? e.seed : (e.s != null ? e.s : (e.sig || 0))) >>> 0;
+    if (!seed) continue;
+    const cid = e.cid != null ? e.cid : (e.ci != null ? e.ci : (e.cult_id != null ? e.cult_id : 255));
+    const cult = cid !== 255 ? getCultById(cid) : null;
+    const rows = generateGroundSigil15x15JS(seed, cult ? !!(cult.mf & 1) : false, cult ? (cult.seedb || 0) : 0);
+    const ox = Math.floor((e.x || 0) * T + T / 2 - 15);
+    const oy = Math.floor((e.y || 0) * T + T / 2 - 15);
+    ctx.fillStyle = pal[15];
+    ctx.globalAlpha = 0.55;
+    for (let ry = 0; ry < 15; ry++) {
+      const m = rows[ry];
+      for (let rx = 0; rx < 15; rx++) {
+        if (m & (1 << rx)) ctx.fillRect(ox + rx * 2, oy + ry * 2, 2, 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  const leys = Array.isArray(ov.ll) ? ov.ll : [];
+  for (const l of leys) {
+    const x1 = (l.x1 || 0) * T + T / 2;
+    const y1 = (l.y1 || 0) * T + T / 2;
+    const x2 = (l.x2 || 0) * T + T / 2;
+    const y2 = (l.y2 || 0) * T + T / 2;
+    ctx.strokeStyle = 'rgba(199, 146, 234, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.fillStyle = '#e8c4ff';
+    ctx.fillRect(x1 - 2, y1 - 2, 4, 4);
+    ctx.fillRect(x2 - 2, y2 - 2, 4, 4);
+  }
+
+  // 4. Resources & Buildings
+  for (let y = 0; y < 13; y++) {
+    for (let x = 0; x < 20; x++) {
+      const t = tiles[y * 20 + x];
+      const px = x * T;
+      const py = y * T;
+
+      // Resources (mapped to CYD semantic palette indices)
+      if (t.resType > 0 && t.resAmt > 0 && t.bldgId === 0) {
+        const rc = t.resType === 1 ? pal[10] : (t.resType === 2 ? pal[14] : pal[13]);
+        ctx.fillStyle = rc;
+        if (t.resType === 1) {
+          ctx.fillRect(px + 6, py + 7, 4, 4);
+          if (t.resAmt >= 2) ctx.fillRect(px + 11, py + 9, 4, 4);
+          if (t.resAmt >= 3) ctx.fillRect(px + 8, py + 12, 4, 4);
+        } else if (t.resType === 2) {
+          ctx.fillRect(px + 8, py + 4, 4, 10);
+          if (t.resAmt >= 2) ctx.fillRect(px + 5, py + 8, 3, 7);
+          if (t.resAmt >= 3) ctx.fillRect(px + 12, py + 7, 3, 8);
+        } else {
+          ctx.fillRect(px + 5, py + 6, 10, 3);
+          if (t.resAmt >= 2) ctx.fillRect(px + 7, py + 10, 6, 4);
+          if (t.resAmt >= 3) { ctx.fillStyle = pal[11]; ctx.fillRect(px + 9, py + 7, 2, 2); }
+        }
+      }
+
+      // Buildings
+      if (t.bldgId > 0) {
+        drawBuildingSprite(ctx, px, py, T, t.bldgId, t.bldgState, pal, t.ownerTribe);
+      }
+    }
+  }
+
+  // 5. Monuments & Caravans
+  const mons = Array.isArray(ov.mn) ? ov.mn : [];
+  for (const m of mons) {
+    const px = (m.x || 0) * T;
+    const py = (m.y || 0) * T;
+    ctx.fillStyle = '#d8dee9';
+    ctx.fillRect(px + 6, py + 3, 8, 12);
+    ctx.fillStyle = tribeColor(m.tr != null ? m.tr : m.tribe_id);
+    ctx.fillRect(px + 8, py + 5, 4, 6);
+    ctx.fillStyle = '#6c7582';
+    ctx.fillRect(px + 4, py + 15, 12, 3);
+  }
+
+  const carav = Array.isArray(ov.cv) ? ov.cv : [];
+  for (const cv of carav) {
+    const px = (cv.x || 0) * T;
+    const py = (cv.y || 0) * T;
+    const k = cv.k != null ? cv.k : (cv.kind || 0);
+    ctx.fillStyle = k === 1 ? '#e6b450' : (k === 2 ? '#f07178' : '#58d1eb');
+    ctx.fillRect(px + 3, py + 11, 14, 5);
+    ctx.fillStyle = '#121417';
+    ctx.fillRect(px + 5, py + 16, 3, 2);
+    ctx.fillRect(px + 12, py + 16, 3, 2);
+  }
+
+  // 6. Micro-Fauna
+  const fauna = Array.isArray(act.fn) ? act.fn : [];
+  for (const f of fauna) {
+    const px = (f.x || 0) * T;
+    const py = (f.y || 0) * T;
+    const fColors = ['#a6f09c', '#58d1eb', '#d2a8ff', '#f0b95b', '#6df0d0'];
+    ctx.fillStyle = fColors[(f.sp || 0) % 5];
+    ctx.fillRect(px + 7, py + 11, 6, 4);
+    ctx.fillStyle = '#0c0e11';
+    ctx.fillRect(px + 8, py + 12, 1, 1);
+    ctx.fillRect(px + 11, py + 12, 1, 1);
+    if (f.st === 1 || f.st === 3) {
+      ctx.strokeStyle = f.st === 3 ? '#c792ea' : '#7ee787';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 5.5, py + 9.5, 9, 7);
+    }
+  }
+
+  // 7. Creatures (hide citizens peacefully sleeping inside a shelter)
+  for (const cr of creatures) {
+    const idx = (cr.y || 0) * 20 + (cr.x || 0);
+    if (Number(cr.st) === 16 && sleeperTiles.has(idx)) continue;
+    drawCreatureSprite(ctx, cr, T);
+  }
+
+  // 8. Day / Dusk / Night / Eclipse Atmospheric Tint
+  if (snap.hdr && snap.hdr.ecl) {
+    ctx.fillStyle = 'rgba(18, 12, 42, 0.34)';
+    ctx.fillRect(0, 0, 400, 260);
+  } else if (dp >= 204) {
+    ctx.fillStyle = 'rgba(10, 18, 44, 0.34)';
+    ctx.fillRect(0, 0, 400, 260);
+  } else if (dp < 40 || dp >= 166) {
+    ctx.fillStyle = 'rgba(220, 122, 44, 0.12)';
+    ctx.fillRect(0, 0, 400, 260);
+  }
+
+  // Warm hearth-lit windows + floating 'z' drawn OVER night tint so occupied huts glow!
+  for (const idx of sleeperTiles) {
+    const sx = (idx % 20) * T;
+    const sy = Math.floor(idx / 20) * T;
+    ctx.fillStyle = ((state.animFrame + idx) & 3) ? '#fbbf24' : '#f59e0b';
+    ctx.fillRect(sx + 5, sy + 9, 3, 3);
+    ctx.fillRect(sx + 12, sy + 9, 3, 3);
+    const zr = (state.animFrame + idx) % 6;
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText('z', sx + 13, sy + 5 - zr);
+  }
+
+  // Transient God-Act click FX rings
+  for (let i = state.fxRings.length - 1; i >= 0; i--) {
+    const fx = state.fxRings[i];
+    const r = (13 - fx.life) * 2.2;
+    ctx.strokeStyle = fx.color;
+    ctx.globalAlpha = Math.max(0, fx.life / 12);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(fx.x * T + T / 2, fx.y * T + T / 2, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    fx.life--;
+    if (fx.life <= 0) state.fxRings.splice(i, 1);
+  }
+
+  // 9. Hover Reticle
+  if (state.hoverTile) {
+    const hx = state.hoverTile.x * T;
+    const hy = state.hoverTile.y * T;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.2 / Math.max(1, state.zoom * 0.7);
+    ctx.strokeRect(hx + 0.5, hy + 0.5, T - 1, T - 1);
+  }
+
+  ctx.restore();
+}
+
+function drawBuildingSprite(ctx, px, py, T, id, bState, pal, ownerTribe) {
+  const isRuin = (bState === 2);
+  const isEmp = (bState === 3);
+  const isNecro = (id >= 12 && id <= 14);
+  const baseCol = isRuin ? pal[6] : (isNecro ? pal[15] : pal[7]);
+  const hiCol = isRuin ? pal[7] : (isNecro ? pal[14] : pal[8]);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(px + 3, py + 16, 14, 3);
+
+  // Building silhouettes
+  if (id === 2 || id === 6 || id === 10 || id === 12 || id === 13 || id === 15) {
+    // Tall spires / obelisks / statues
+    ctx.fillStyle = baseCol;
+    ctx.fillRect(px + 5, py + 2, 10, 15);
+    ctx.fillStyle = hiCol;
+    ctx.fillRect(px + 7, py + 4, 6, 11);
+    ctx.fillStyle = isNecro ? pal[14] : pal[13];
+    ctx.fillRect(px + 9, py + 1, 2, 4);
+  } else if (id === 16) {
+    // Mosaic tile
+    ctx.fillStyle = tribeColor(ownerTribe);
+    ctx.fillRect(px + 3, py + 3, 14, 14);
+    ctx.fillStyle = pal[1];
+    ctx.fillRect(px + 6, py + 6, 8, 8);
+    ctx.fillStyle = pal[13];
+    ctx.fillRect(px + 8, py + 8, 4, 4);
+  } else {
+    // Standard 16x16 structure
+    ctx.fillStyle = baseCol;
+    ctx.fillRect(px + 3, py + 5, 14, 12);
+    ctx.fillStyle = hiCol;
+    ctx.fillRect(px + 5, py + 7, 10, 5);
+    ctx.fillStyle = pal[1];
+    ctx.fillRect(px + 8, py + 12, 4, 5);
+  }
+
+  // Ruin moss/cracks or Empowered aura
+  if (isRuin) {
+    ctx.fillStyle = pal[9];
+    ctx.fillRect(px + 4, py + 6, 3, 3);
+    ctx.fillRect(px + 12, py + 12, 3, 3);
+  } else if (bState === 1) {
+    ctx.fillStyle = '#f07178';
+    ctx.fillRect(px + 6, py + 8, 2, 6);
+  } else if (isEmp) {
+    ctx.strokeStyle = pal[14];
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 1.5, py + 1.5, T - 3, T - 3);
+  }
+}
+
+function drawCreatureSprite(ctx, cr, T) {
+  const px = (cr.x || 0) * T;
+  const py = (cr.y || 0) * T;
+  const col = tribeColor(cr.tr);
+  const ss = Number(cr.ss) || 0;
+  const fl = Number(cr.fl) || 0;
+
+  // Selection highlight reticle
+  if (cr.id === state.selectedCreatureId) {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + 1, py + 1, T - 2, T - 2);
+  }
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(px + 5, py + 15, 10, 3);
+
+  // Body by sub-species
+  ctx.fillStyle = col;
+  if (ss === 1) {
+    // Arid armored shell (faceted)
+    ctx.fillRect(px + 5, py + 6, 10, 9);
+    ctx.fillStyle = '#252a32';
+    ctx.fillRect(px + 6, py + 7, 8, 2);
+  } else if (ss === 2) {
+    // Fungal elongated
+    ctx.fillRect(px + 7, py + 4, 6, 12);
+    ctx.fillRect(px + 5, py + 6, 10, 4);
+  } else if (ss === 3) {
+    // Circuit geometric core
+    ctx.fillRect(px + 5, py + 6, 10, 10);
+    ctx.fillStyle = '#0d1117';
+    ctx.fillRect(px + 7, py + 8, 6, 6);
+    ctx.fillStyle = col;
+    ctx.fillRect(px + 9, py + 10, 2, 2);
+  } else if (ss === 4) {
+    // Crystal prismatic diamond
+    ctx.fillRect(px + 8, py + 4, 4, 12);
+    ctx.fillRect(px + 5, py + 7, 10, 6);
+  } else {
+    // Meadow round silhouette
+    ctx.fillRect(px + 6, py + 6, 8, 9);
+    ctx.fillRect(px + 5, py + 8, 10, 5);
+  }
+
+  // Eyes
+  ctx.fillStyle = '#0d1015';
+  ctx.fillRect(px + 7, py + 9, 2, 2);
+  ctx.fillRect(px + 11, py + 9, 2, 2);
+
+  // Alpha crown
+  if ((fl & 0x02) || cr.rl === 8) {
+    ctx.fillStyle = '#e6b450';
+    ctx.fillRect(px + 6, py + 2, 8, 2);
+    ctx.fillRect(px + 6, py + 1, 2, 2);
+    ctx.fillRect(px + 9, py + 1, 2, 2);
+    ctx.fillRect(px + 12, py + 1, 2, 2);
+  }
+  // Envoy halo
+  if ((fl & 0x01) || cr.rl === 5) {
+    ctx.strokeStyle = '#58d1eb';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 5.5, py + 1.5, 9, 3);
+  }
+  // Mimic glint
+  if ((fl & 0x04) || (cr.or != null && cr.or !== cr.tr)) {
+    ctx.fillStyle = '#f87171';
+    ctx.fillRect(px + 14, py + 3, 3, 3);
+  }
+  // Plague toxic ring
+  if (Number(cr.st) === 18) {
+    ctx.strokeStyle = '#84cc16';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(px + 3, py + 3, T - 6, T - 6);
+  }
+  // Warband raiding / fighting chevron
+  if (Number(cr.st) === 17 || Number(cr.st) === 13) {
+    ctx.fillStyle = '#f87171';
+    ctx.fillRect(px + 8, py + 1, 4, 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(px + 9, py, 2, 1);
+  }
+  // Outdoor sleep 'z'
+  if (Number(cr.st) === 16) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 8px monospace';
+    ctx.fillText('z', px + 13, py + 5);
+  }
+}
+
+/* ============================================================================
+ * 9. Canvas Interaction & Selected Creature / Tile Inspector
+ * ========================================================================== */
+function getCanvasTileFromEvent(ev) {
+  const canvas = document.getElementById('sectorCanvas');
+  const rect = canvas.getBoundingClientRect();
+  const cx = ((ev.clientX - rect.left) / rect.width) * 400;
+  const cy = ((ev.clientY - rect.top) / rect.height) * 260;
+  const wx = (cx - 200 - state.panX) / state.zoom + 200;
+  const wy = (cy - 130 - state.panY) / state.zoom + 130;
+  const x = Math.floor(wx / 20);
+  const y = Math.floor(wy / 20);
+  if (x < 0 || x >= 20 || y < 0 || y >= 13) return null;
+  return { x, y };
+}
+
+function updateHoverReadout() {
+  const out = document.getElementById('hoverTileReadout');
+  const ht = state.hoverTile;
+  if (!ht || !state.snap || !state.snap.act_sec) {
+    out.textContent = 'Hover canvas to inspect tile coordinates \u2022 Click to apply active tool';
+    return;
+  }
+  const raw = (state.snap.act_sec.tiles || [])[ht.y * 20 + ht.x] || 0;
+  const t = unpackTile(raw);
+  const cr = (state.snap.act_sec.cr || []).find(c => c.x === ht.x && c.y === ht.y);
+  let txt = `Tile (${ht.x}, ${ht.y}) \u2022 ${TERRAINS[t.terrain] || '?'}`;
+  if (t.resType > 0 && t.resAmt > 0) txt += ` \u2022 ${RESOURCES[t.resType]} x${t.resAmt}`;
+  if (t.bldgId > 0) txt += ` \u2022 ${BUILDINGS[t.bldgId] || 'Bldg'} (${BLDG_STATES[t.bldgState]})`;
+  if (t.touchCharge > 0) txt += ` \u2022 Scar:${t.touchCharge}`;
+  if (cr) txt += ` \u2022 Creature #${cr.id} (${ROLES[cr.rl] || '?'})`;
+  out.textContent = txt;
+}
+
+function handleCanvasClick(ev) {
+  if (state.dragMoved) {
+    state.dragMoved = false;
+    return;
+  }
+  const pos = getCanvasTileFromEvent(ev);
+  if (!pos || !state.snap || !state.snap.act_sec) return;
+  const secId = Number(state.snap.act_sec.id != null ? state.snap.act_sec.id : (state.snap.hdr ? state.snap.hdr.act : 4));
+  const tool = state.activeTool;
+
+  if (tool.startsWith('smite')) {
+    const mode = Number(tool.slice(5)) || 0;
+    const fxColors = ['#38bdf8', '#84cc16', '#f97316', '#c084fc', '#f59e0b', '#4ade80', '#38bdf8', '#4ade80'];
+    sendCmd(CMD.SMITE, { sec: secId, x: pos.x, y: pos.y, a0: mode });
+    spawnCanvasFx(pos.x, pos.y, fxColors[mode] || '#f87171');
+    renderSectorCanvas();
+    showToast(`${SMITE_LABELS[mode] || 'God Power'} applied at (${pos.x}, ${pos.y}) in Sector ${secId}`, mode <= 4 ? 'warn' : 'ok');
+    return;
+  }
+
+  if (tool === 'inspect') {
+    const cr = (state.snap.act_sec.cr || []).find(c => c.x === pos.x && c.y === pos.y);
+    if (cr) {
+      state.selectedCreatureId = cr.id;
+      state.selectedTile = pos;
+    } else {
+      state.selectedCreatureId = 0;
+      state.selectedTile = pos;
+    }
+    renderSectorCanvas();
+    renderInspector();
+    return;
+  }
+
+  if (tool === 'touch') {
+    sendCmd(CMD.TOUCH_TILE, { sec: secId, x: pos.x, y: pos.y });
+    showToast(`Touched tile (${pos.x}, ${pos.y}) in Sector ${secId}`, 'ok');
+  } else if (tool === 'drop1' || tool === 'drop2' || tool === 'drop3') {
+    const rType = Number(tool.slice(4));
+    sendCmd(CMD.DROP_RESOURCE, { sec: secId, x: pos.x, y: pos.y, a0: rType });
+    showToast(`Dropped ${RESOURCES[rType]} at (${pos.x}, ${pos.y})`, 'ok');
+  } else if (tool === 'wall') {
+    sendCmd(CMD.TOGGLE_WALL, { sec: secId, x: pos.x, y: pos.y });
+    showToast(`Toggled quarantine wall at (${pos.x}, ${pos.y})`, 'ok');
+  } else if (tool === 'fauna') {
+    const sp = Number(document.getElementById('faunaSpeciesSel').value) || 0;
+    sendCmd(CMD.SPAWN_FAUNA, { sec: secId, x: pos.x, y: pos.y, a0: sp });
+    showToast(`Spawned ${FAUNA_NAMES[sp]} at (${pos.x}, ${pos.y})`, 'ok');
+  } else if (tool === 'signal') {
+    const sigVal = Number(document.getElementById('signalChoiceSel').value) || 0;
+    sendCmd(CMD.EMIT_SIGNAL, { sec: secId, x: pos.x, y: pos.y, a0: sigVal });
+    showToast(`Broadcast signal ${sigVal >= 128 ? 'Sigil #' + (sigVal & 0x7F) : SIGNALS[sigVal]} at (${pos.x}, ${pos.y})`, 'ok');
+  } else if (tool === 'relocate') {
+    if (!state.selectedCreatureId) {
+      showToast('Select a creature with Inspect first before using Relocate.', 'warn');
+      return;
+    }
+    sendCmd(CMD.RELOCATE_CREATURE, { sec: secId, x: pos.x, y: pos.y, a16: state.selectedCreatureId });
+    showToast(`Relocated Creature #${state.selectedCreatureId} to S${secId} (${pos.x}, ${pos.y})`, 'ok');
+  }
+}
+
+function renderInspector() {
+  const box = document.getElementById('inspectorCard');
+  const snap = state.snap;
+  if (!snap || !snap.act_sec) return;
+  const creatures = Array.isArray(snap.act_sec.cr) ? snap.act_sec.cr : [];
+  const cr = state.selectedCreatureId ? creatures.find(c => c.id === state.selectedCreatureId) : null;
+
+  if (!cr) {
+    if (state.selectedTile) {
+      const { x, y } = state.selectedTile;
+      const t = unpackTile((snap.act_sec.tiles || [])[y * 20 + x] || 0);
+      box.innerHTML = `
+        <div class="insp-hdr">
+          <strong>Tile Inspector (${x}, ${y})</strong>
+          <span class="badge">${TERRAINS[t.terrain] || 'Unknown'}</span>
+        </div>
+        <div class="insp-grid">
+          <div>
+            <div class="kv-row"><span class="k">Resource</span><span class="v">${RESOURCES[t.resType]} (Amt ${t.resAmt})</span></div>
+            <div class="kv-row"><span class="k">Building</span><span class="v">${BUILDINGS[t.bldgId] || 'None'} [${BLDG_STATES[t.bldgState]}]</span></div>
+          </div>
+          <div>
+            <div class="kv-row"><span class="k">Touch Scar Charge</span><span class="v">${t.touchCharge} / 255</span></div>
+            <div class="kv-row"><span class="k">Owner Tribe</span><span class="v">${t.ownerTribe < 9 ? 'Tribe #' + t.ownerTribe : 'Unclaimed'}</span></div>
+          </div>
+        </div>`;
+    } else {
+      box.innerHTML = '<div class="empty-note">Click any creature on the 20x13 viewport to inspect genome, role, origin tribe, cult devotion, and relocation controls.</div>';
+    }
+    return;
+  }
+
+  const tr = getTribeById(cr.tr);
+  const origTr = getTribeById(cr.or);
+  const isMimic = ((cr.fl & 0x04) !== 0) || (cr.or != null && cr.or !== cr.tr);
+  const cult = (cr.ci != null && cr.ci !== 255) ? getCultById(cr.ci) : null;
+  const genes = Array.isArray(cr.g) ? cr.g : [128,128,128,128,128,128];
+
+  const flagsHtml = [];
+  if (cr.fl & 0x01) flagsHtml.push('<span class="badge cyan">ENVOY</span>');
+  if (cr.fl & 0x02) flagsHtml.push('<span class="badge amber">ALPHA</span>');
+  if (isMimic) flagsHtml.push('<span class="badge red">MIMIC / INFILTRATOR</span>');
+  if (cr.fl & 0x08) flagsHtml.push('<span class="badge purple">MUTATED</span>');
+  if (cr.fl & 0x80) flagsHtml.push('<span class="badge amber">DEJA VU</span>');
+
+  let genesHtml = '';
+  for (let i = 0; i < 6; i++) {
+    const val = Number(genes[i]) || 0;
+    const pct = Math.round((val / 255) * 100);
+    genesHtml += `
+      <div class="gene-row">
+        <span style="color:var(--muted);">${GENE_NAMES[i]}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${i === 5 ? 'var(--purple)' : 'var(--cyan)'};"></div></div>
+        <span style="text-align:right;">${val}</span>
+      </div>`;
+  }
+
+  let secOpts = '';
+  for (let s = 0; s < 9; s++) {
+    secOpts += `<option value="${s}" ${s === snap.act_sec.id ? 'selected' : ''}>Sector ${s}</option>`;
+  }
+
+  box.innerHTML = `
+    <div class="insp-hdr">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <strong style="color:${tribeColor(cr.tr)};">Creature #${cr.id}</strong>
+        <span class="badge">${ROLES[cr.rl] || 'Role'}</span>
+        <span class="badge cyan">${CSTATES[cr.st] || 'State'}</span>
+        ${flagsHtml.join('')}
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <button id="inspHealBtn" class="accent-green" title="Heal and cure plague">Heal</button>
+        <button id="inspSmiteBtn" class="accent-red" title="Strike with Lightning">Smite</button>
+        <button id="inspPlagueBtn" class="accent-amber" title="Infect with Plague">Plague</button>
+        <button id="inspEraseBtn" class="accent-purple" title="Erase from simulation">Erase</button>
+        <button id="inspEnvoyBtn" class="accent-cyan">Envoy</button>
+        <select id="inspRelocSec">${secOpts}</select>
+        <button id="inspRelocBtn" class="accent-amber">Move</button>
+      </div>
+    </div>
+    <div class="insp-grid">
+      <div>
+        <div class="kv-row"><span class="k">Tribe</span><span class="v" style="color:${tribeColor(cr.tr)};">${escHtml(tr ? tr.nm : 'Tribe #' + cr.tr)}</span></div>
+        <div class="kv-row"><span class="k">Origin Tribe</span><span class="v" style="color:${isMimic ? 'var(--red)' : 'var(--text)'};">${escHtml(origTr ? origTr.nm : 'Tribe #' + cr.or)}${isMimic ? ' (DIFFERS!)' : ''}</span></div>
+        <div class="kv-row"><span class="k">Sub-Species</span><span class="v">${SUBSPECIES[cr.ss] || 'Unknown'}</span></div>
+        <div class="kv-row"><span class="k">Position / Age</span><span class="v">(${cr.x}, ${cr.y}) &bull; Age ${cr.age || 0}</span></div>
+        <div class="kv-row"><span class="k">Fashion Meme</span><span class="v">${FASHIONS[cr.fm] || 'None'}</span></div>
+        <div class="gene-row" style="margin-top:4px;">
+          <span style="color:var(--muted);">Energy</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(((cr.en || 0) / 255) * 100)}%;background:var(--green);"></div></div>
+          <span style="text-align:right;">${cr.en || 0}</span>
+        </div>
+        <div class="gene-row">
+          <span style="color:var(--muted);">Morale</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(((cr.mo || 0) / 255) * 100)}%;background:var(--amber);"></div></div>
+          <span style="text-align:right;">${cr.mo || 0}</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;">6-Gene Genome Profile</div>
+        ${genesHtml}
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-start;">
+        <div style="flex:1;">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;">Occult Affiliation</div>
+          <div style="color:var(--purple);font-weight:600;">${cult ? escHtml(cult.nm) : 'Unaffiliated'}</div>
+          ${cult ? `<div class="kv-row"><span class="k">Devotion</span><span class="v">${Math.round(((cr.cd || 0) / 255) * 100)}%</span></div>
+          <div class="kv-row"><span class="k">Cosmology</span><span class="v">${COSMOLOGIES[cult.cos] || '?'}</span></div>` : '<div style="font-size:10px;color:var(--dim);margin-top:4px;">No sect allegiance.</div>'}
+        </div>
+        ${cult ? '<div class="sec-sigil-box" style="width:49px;height:49px;"><canvas id="inspSigilCanvas" width="45" height="45"></canvas></div>' : ''}
+      </div>
+    </div>`;
+
+  if (cult) {
+    const cv = document.getElementById('inspSigilCanvas');
+    if (cv) renderSigilCanvas(cv, cult.seed, !!(cult.mf & 1), cult.seedb || 0, (cult.mf & 1) ? '#f07178' : '#c792ea', '#0c0e11');
+  }
+
+  document.getElementById('inspHealBtn').addEventListener('click', () => {
+    const sId = snap.act_sec ? Number(snap.act_sec.id) : 4;
+    sendCmd(CMD.SMITE, { sec: sId, x: cr.x, y: cr.y, a0: 5, a16: cr.id });
+    spawnCanvasFx(cr.x, cr.y, '#4ade80');
+    showToast(`Healed & blessed Citizen #${cr.id}.`, 'ok');
+  });
+  document.getElementById('inspSmiteBtn').addEventListener('click', () => {
+    const sId = snap.act_sec ? Number(snap.act_sec.id) : 4;
+    sendCmd(CMD.SMITE, { sec: sId, x: cr.x, y: cr.y, a0: 0, a16: cr.id });
+    spawnCanvasFx(cr.x, cr.y, '#f87171');
+    showToast(`Struck Citizen #${cr.id} with Lightning.`, 'warn');
+  });
+  document.getElementById('inspPlagueBtn').addEventListener('click', () => {
+    const sId = snap.act_sec ? Number(snap.act_sec.id) : 4;
+    sendCmd(CMD.SMITE, { sec: sId, x: cr.x, y: cr.y, a0: 1, a16: cr.id });
+    spawnCanvasFx(cr.x, cr.y, '#84cc16');
+    showToast(`Infected Citizen #${cr.id} with Plague.`, 'warn');
+  });
+  document.getElementById('inspEraseBtn').addEventListener('click', () => {
+    const sId = snap.act_sec ? Number(snap.act_sec.id) : 4;
+    sendCmd(CMD.SMITE, { sec: sId, x: cr.x, y: cr.y, a0: 3, a16: cr.id });
+    spawnCanvasFx(cr.x, cr.y, '#c084fc');
+    showToast(`Void-erased Citizen #${cr.id}.`, 'warn');
+  });
+  document.getElementById('inspEnvoyBtn').addEventListener('click', () => {
+    sendCmd(CMD.SET_ENVOY, { a16: cr.id });
+    showToast(`Designated Citizen #${cr.id} as Envoy.`, 'ok');
+  });
+  document.getElementById('inspRelocBtn').addEventListener('click', () => {
+    const dest = Number(document.getElementById('inspRelocSec').value) || 0;
+    sendCmd(CMD.RELOCATE_CREATURE, { sec: dest, x: 10, y: 6, a16: cr.id });
+    showToast(`Relocated Creature #${cr.id} to Sector ${dest}.`, 'ok');
+  });
+}
+
+/* ============================================================================
+ * 10. Sidebar: Parasitic Tribe Petitions & Telemetry Summary
+ * ========================================================================== */
+function renderPetitionsAndMeta(snap) {
+  const pets = Array.isArray(snap.pets) ? snap.pets : [];
+  document.getElementById('petCountBadge').textContent = String(pets.length);
+  document.getElementById('petPulse').style.display = pets.length > 0 ? 'inline-block' : 'none';
+
+  const feed = document.getElementById('petitionsFeed');
+  if (pets.length === 0) {
+    feed.innerHTML = '<div class="empty-note">No active petitions &mdash; awaiting high-awareness contact.</div>';
+  } else {
+    feed.innerHTML = pets.map((p, idx) => {
+      const tr = getTribeById(p.tr);
+      const tName = tr ? tr.nm : `Tribe #${p.tr}`;
+      return `
+        <div class="petition-item" data-jump-sec="${p.sec}" data-pet-idx="${idx}">
+          <div class="petition-meta">
+            <span style="color:${tribeColor(p.tr)};font-weight:700;">${escHtml(tName)}</span>
+            <span>SECTOR ${p.sec} &rarr;</span>
+          </div>
+          <div class="petition-txt">${escHtml(p.txt || 'Silent signal petition...')}</div>
+        </div>`;
+    }).join('');
+    feed.querySelectorAll('.petition-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const s = Number(el.dataset.jumpSec) || 0;
+        sendCmd(CMD.SELECT_SECTOR, { a0: s, sec: s });
+        showToast(`Jumped to Sector ${s} petition origin.`, 'ok');
+      });
+    });
+  }
+
+  const h = snap.hdr || {};
+  const tribes = Array.isArray(snap.tr) ? snap.tr : [];
+  const cults = Array.isArray(snap.cu) ? snap.cu : [];
+  const actCults = cults.filter(c => c.act === 1).length;
+  const extCults = cults.filter(c => c.act === 2).length;
+  const brOpen = popcount16((h.br || 0) & 0x0FFF);
+  const actSec = snap.act_sec || {};
+  const ov = actSec.ov || {};
+
+  document.getElementById('metaRepBadge').textContent = `REP ${h.rep || 0}`;
+  document.getElementById('statTribes').textContent = String(tribes.length);
+  document.getElementById('statCults').textContent = `${actCults} / ${extCults}`;
+  document.getElementById('statBridges').textContent = `${brOpen} / 12`;
+  document.getElementById('statFauna').textContent = String((actSec.fn || []).length);
+  document.getElementById('statOverlays').textContent =
+    `${(ov.es || []).length} / ${(ov.ll || []).length} / ${(ov.mn || []).length}`;
+  document.getElementById('statRew').textContent = String(h.rew || 0);
+  document.getElementById('statExt').textContent = String(h.ext || 0);
+}
+
+/* ============================================================================
+ * 11. Deep Anthropology Tabs
+ * ========================================================================== */
+function updateTabCounts(snap) {
+  document.getElementById('cntPolitics').textContent = String((snap.tr || []).length);
+  let knownMask = 0;
+  for (const t of (snap.tr || [])) knownMask |= (t.alc || 0);
+  document.getElementById('cntScience').textContent = `${popcount16(knownMask)}/16`;
+  const cults = (snap.cu || []).filter(c => c.act > 0);
+  document.getElementById('cntOccult').textContent = String(cults.length);
+  document.getElementById('cntChron').textContent = String((snap.ch || []).length);
+}
+
+function renderActiveTab(snap) {
+  if (state.activeTab === 'politics') renderPoliticsTab(snap);
+  else if (state.activeTab === 'science') renderScienceTab(snap);
+  else if (state.activeTab === 'occult') renderOccultTab(snap);
+  else if (state.activeTab === 'chronicles') renderChroniclesTab(snap);
+}
+
+function renderPoliticsTab(snap) {
+  const tribes = Array.isArray(snap.tr) ? snap.tr : [];
+  const grid = document.getElementById('tribesGrid');
+  if (tribes.length === 0) {
+    grid.innerHTML = '<div class="empty-note">No active tribes currently inhabit the 3x3 world.</div>';
+    document.getElementById('diplomacyMatrixWrap').innerHTML = '<div class="empty-note">No diplomacy relations available.</div>';
+    return;
+  }
+
+  grid.innerHTML = tribes.map(t => {
+    const stk = Array.isArray(t.stk) ? t.stk : [0, 0, 0];
+    const sigs = Array.isArray(t.sig) ? t.sig : [0, 0, 0, 0, 0, 0];
+    const partner = (t.tp != null && t.tp !== 255) ? getTribeById(t.tp) : null;
+    const overlord = (t.ovl != null && t.ovl !== 255) ? getTribeById(t.ovl) : null;
+    const cult = (t.cid != null && t.cid !== 255) ? getCultById(t.cid) : null;
+
+    let dialectHtml = '';
+    for (let i = 0; i < 6; i++) {
+      const v = Math.max(-100, Math.min(100, Number(sigs[i]) || 0));
+      const w = Math.abs(v) / 2;
+      const left = v >= 0 ? 50 : 50 - w;
+      const col = v >= 0 ? 'var(--green)' : 'var(--red)';
+      dialectHtml += `
+        <div class="gene-row" style="grid-template-columns:68px 1fr 30px;">
+          <span style="color:var(--muted);">Sig ${i}</span>
+          <div class="bar-bi"><div class="bar-bi-fill" style="left:${left}%;width:${w}%;background:${col};"></div></div>
+          <span style="text-align:right;color:${col};">${v > 0 ? '+' + v : v}</span>
+        </div>`;
+    }
+
+    const quorumHtml = (t.qt && t.qt > 0) ? `
+      <div class="warn-banner" style="margin:6px 0 0 0;">
+        <strong>QUORUM VOTE:</strong> ${QUORUM_TOPICS[t.qt] || 'Motion'} &bull; YES ${t.qy || 0} / NO ${t.qn || 0}
+      </div>` : '';
+
+    return `
+      <div class="sub-card">
+        <div class="sub-card-hdr">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="bio-dot" style="background:${tribeColor(t.id)};"></span>
+            <strong style="color:${tribeColor(t.id)};">${escHtml(t.nm || 'Tribe #' + t.id)}</strong>
+            <span class="badge">S${t.sec}</span>
+            <span class="badge cyan">Era ${t.era || 0}</span>
+          </div>
+          <button data-jump-sec="${t.sec}" style="padding:2px 6px;font-size:10px;">View S${t.sec}</button>
+        </div>
+        <div class="kv-row"><span class="k">Governance</span><span class="v" style="color:var(--purple);">${GOVERNANCES[t.gov] || '?'}</span></div>
+        <div class="kv-row"><span class="k">Urban / Fashion</span><span class="v">${URBAN_STYLES[t.urb] || '?'} &bull; ${FASHIONS[t.fm] || 'None'}</span></div>
+        <div class="kv-row"><span class="k">Fauna Stance / Pop</span><span class="v">${FAUNA_STANCES[t.fs] || '?'} &bull; Pop ${t.pop || 0}</span></div>
+        <div class="kv-row"><span class="k">Stockpiles (O/C/Si)</span><span class="v">${stk[0]} / ${stk[1]} / ${stk[2]}</span></div>
+        <div class="kv-row"><span class="k">Trade / Overlord</span><span class="v">${partner ? escHtml(partner.nm) : 'None'} / ${overlord ? '<span style="color:var(--amber);">' + escHtml(overlord.nm) + '</span>' : 'Independent'}</span></div>
+        <div class="kv-row"><span class="k">Primary Cult</span><span class="v" style="color:var(--purple);">${cult ? escHtml(cult.nm) : 'None'}</span></div>
+        ${quorumHtml}
+        <div style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px;">
+            <span style="color:var(--muted);text-transform:uppercase;">Observer Mythos</span>
+            <span class="badge cyan">${ARCHETYPES[t.arch] || 'Unknown'}</span>
+          </div>
+          <div class="gene-row"><span style="color:var(--muted);">Trust</span><div class="bar-track"><div class="bar-fill" style="width:${t.ot || 0}%;background:var(--green);"></div></div><span>${t.ot || 0}</span></div>
+          <div class="gene-row"><span style="color:var(--muted);">Fear</span><div class="bar-track"><div class="bar-fill" style="width:${t.of || 0}%;background:var(--red);"></div></div><span>${t.of || 0}</span></div>
+          <div class="gene-row"><span style="color:var(--muted);">Dependency</span><div class="bar-track"><div class="bar-fill" style="width:${t.od || 0}%;background:var(--amber);"></div></div><span>${t.od || 0}</span></div>
+          <div class="gene-row"><span style="color:var(--muted);">Awareness</span><div class="bar-track"><div class="bar-fill" style="width:${t.aw || 0}%;background:var(--purple);"></div></div><span>${t.aw || 0}%</span></div>
+          <div style="font-size:10px;color:var(--muted);margin:5px 0 3px 0;text-transform:uppercase;">Learned 6-Signal Dialect</div>
+          ${dialectHtml}
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('button[data-jump-sec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = Number(btn.dataset.jumpSec) || 0;
+      sendCmd(CMD.SELECT_SECTOR, { a0: s, sec: s });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // 9x9 Diplomacy Matrix
+  let tbl = '<table class="data-tbl"><thead><tr><th class="left">Tribe</th>';
+  for (const colT of tribes) {
+    tbl += `<th style="color:${tribeColor(colT.id)};">T${colT.id}</th>`;
+  }
+  tbl += '</tr></thead><tbody>';
+  for (const rowT of tribes) {
+    const dip = Array.isArray(rowT.dip) ? rowT.dip : [];
+    tbl += `<tr><td class="left" style="color:${tribeColor(rowT.id)};font-weight:600;">T${rowT.id} ${escHtml(rowT.nm || '')}</td>`;
+    for (const colT of tribes) {
+      if (rowT.id === colT.id) {
+        tbl += '<td style="background:#101216;color:var(--dim);">&mdash;</td>';
+      } else {
+        const val = Number(dip[colT.id]) || 0;
+        let bg = 'transparent';
+        let fg = 'var(--muted)';
+        if (val >= 35) { bg = 'rgba(74,222,128,0.18)'; fg = 'var(--green)'; }
+        else if (val >= 10) { bg = 'rgba(74,222,128,0.08)'; fg = '#a8e6b0'; }
+        else if (val <= -35) { bg = 'rgba(248,113,113,0.22)'; fg = 'var(--red)'; }
+        else if (val <= -10) { bg = 'rgba(248,113,113,0.10)'; fg = '#e89b9f'; }
+        const nextWar = val <= -40 ? 0 : 1;
+        const tip = nextWar ? `Click to provoke WAR between T${rowT.id} and T${colT.id}`
+                            : `Click to broker PEACE between T${rowT.id} and T${colT.id}`;
+        tbl += `<td data-dip-a="${rowT.id}" data-dip-b="${colT.id}" data-dip-war="${nextWar}" title="${tip}" style="background:${bg};color:${fg};cursor:pointer;">${val > 0 ? '+' + val : val}${val <= -45 ? ' \u2694' : ''}</td>`;
+      }
+    }
+    tbl += '</tr>';
+  }
+  tbl += '</tbody></table><div style="font-size:10px;color:var(--muted);margin-top:4px;">Tip: Click any diplomacy cell to toggle War (\u2694) or Peace between those two tribes.</div>';
+  const dipWrap = document.getElementById('diplomacyMatrixWrap');
+  dipWrap.innerHTML = tbl;
+  dipWrap.querySelectorAll('td[data-dip-a]').forEach(td => {
+    td.addEventListener('click', () => {
+      const a = Number(td.dataset.dipA);
+      const b = Number(td.dataset.dipB);
+      const war = Number(td.dataset.dipWar);
+      sendCmd(CMD.SET_DIPLOMACY, { a0: a, a1: b, x: war });
+      showToast(war ? `Declared WAR between Tribe #${a} and Tribe #${b}!`
+                    : `Brokered PEACE between Tribe #${a} and Tribe #${b}.`, war ? 'warn' : 'ok');
+    });
+  });
+}
+
+function renderScienceTab(snap) {
+  const tribes = Array.isArray(snap.tr) ? snap.tr : [];
+  const alcGrid = document.getElementById('alchemyGrid');
+  let alcHtml = '';
+  for (let i = 0; i < 16; i++) {
+    const bit = 1 << i;
+    const holders = tribes.filter(t => ((t.alc || 0) & bit) !== 0);
+    const losers = tribes.filter(t => ((t.lost || 0) & bit) !== 0 && ((t.alc || 0) & bit) === 0);
+    const cls = holders.length > 0 ? 'known' : (losers.length > 0 ? 'lost' : '');
+    const statusBadge = holders.length > 0
+      ? '<span class="badge green">DISCOVERED</span>'
+      : (losers.length > 0 ? '<span class="badge red">LOST</span>' : '<span class="badge">UNKNOWN</span>');
+    const holderPills = holders.map(t => `<span class="badge" style="color:${tribeColor(t.id)};">T${t.id}</span>`).join(' ');
+    const lostPills = losers.map(t => `<span class="badge red">Lost:T${t.id}</span>`).join(' ');
+    alcHtml += `
+      <div class="alc-cell ${cls}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">
+          <strong style="font-size:11px;">#${i} ${ALCHEMY_NAMES[i]}</strong>
+          ${statusBadge}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;min-height:18px;">
+          ${holderPills || lostPills || '<span style="color:var(--dim);font-size:10px;">Unformulated</span>'}
+        </div>
+      </div>`;
+  }
+  alcGrid.innerHTML = alcHtml;
+
+  // Necro-Architecture
+  const necroGrid = document.getElementById('necroGrid');
+  necroGrid.innerHTML = NECRO_DEFS.map(n => {
+    const unlockedBy = tribes.filter(t => ((t.nec || 0) & n.bit) !== 0);
+    return `
+      <div class="sub-card">
+        <div class="sub-card-hdr">
+          <strong style="color:var(--purple);">${n.name}</strong>
+          <span class="badge ${unlockedBy.length ? 'purple' : ''}">${unlockedBy.length ? 'UNLOCKED' : 'DORMANT'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${n.desc}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;">
+          ${unlockedBy.length ? unlockedBy.map(t => `<span class="badge" style="color:${tribeColor(t.id)};">${escHtml(t.nm || 'Tribe #' + t.id)}</span>`).join('') : '<span style="color:var(--dim);font-size:10px;">Requires ruin excavation & hybrid salvage.</span>'}
+        </div>
+      </div>`;
+  }).join('');
+
+  // Speciation & Micro-Fauna Ledger
+  const actSec = snap.act_sec || {};
+  const creatures = Array.isArray(actSec.cr) ? actSec.cr : [];
+  const fauna = Array.isArray(actSec.fn) ? actSec.fn : [];
+  const ssCounts = [0, 0, 0, 0, 0];
+  const geneAvg = [0, 0, 0, 0, 0, 0];
+  for (const cr of creatures) {
+    ssCounts[Math.max(0, Math.min(4, Number(cr.ss) || 0))]++;
+    if (Array.isArray(cr.g)) {
+      for (let i = 0; i < 6; i++) geneAvg[i] += Number(cr.g[i]) || 0;
+    }
+  }
+  if (creatures.length > 0) {
+    for (let i = 0; i < 6; i++) geneAvg[i] = Math.round(geneAvg[i] / creatures.length);
+  }
+
+  let ssBars = '';
+  for (let i = 0; i < 5; i++) {
+    const pct = creatures.length ? Math.round((ssCounts[i] / creatures.length) * 100) : 0;
+    ssBars += `
+      <div class="gene-row" style="grid-template-columns:125px 1fr 34px;">
+        <span style="color:var(--muted);">${SUBSPECIES[i]}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${BIOME_ACCENT[i]};"></div></div>
+        <span style="text-align:right;">${ssCounts[i]}</span>
+      </div>`;
+  }
+  let gBars = '';
+  for (let i = 0; i < 6; i++) {
+    gBars += `
+      <div class="gene-row">
+        <span style="color:var(--muted);">${GENE_NAMES[i]}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round((geneAvg[i] / 255) * 100)}%;"></div></div>
+        <span style="text-align:right;">${geneAvg[i]}</span>
+      </div>`;
+  }
+
+  const faunaLedgerRows = tribes.map(t => `
+    <div class="kv-row">
+      <span class="k" style="color:${tribeColor(t.id)};">${escHtml(t.nm || 'Tribe #' + t.id)} (S${t.sec})</span>
+      <span class="v"><span class="badge ${t.fs === 0 ? 'green' : (t.fs === 2 ? 'purple' : 'amber')}">${FAUNA_STANCES[t.fs] || '?'}</span></span>
+    </div>`).join('') || '<div class="empty-note">No tribes active.</div>';
+
+  const faunaCensus = fauna.length ? fauna.map(f =>
+    `<span class="badge">${FAUNA_NAMES[f.sp] || '?'} &bull; ${FAUNA_STATES[f.st] || '?'}</span>`
+  ).join(' ') : '<span style="color:var(--dim);font-size:10px;">No micro-fauna in active sector.</span>';
+
+  document.getElementById('speciationGrid').innerHTML = `
+    <div class="sub-card">
+      <div class="sub-card-hdr"><strong>Active Sector Sub-Species Distribution</strong><span class="badge">N=${creatures.length}</span></div>
+      ${ssBars}
+    </div>
+    <div class="sub-card">
+      <div class="sub-card-hdr"><strong>Active Sector Mean 6-Gene Drift</strong><span class="badge cyan">GENOME</span></div>
+      ${gBars}
+    </div>
+    <div class="sub-card">
+      <div class="sub-card-hdr"><strong>Micro-Fauna Stance &amp; Sector Census</strong><span class="badge green">${fauna.length} ACTIVE</span></div>
+      ${faunaLedgerRows}
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:4px;">
+        ${faunaCensus}
+      </div>
+    </div>`;
+}
+
+function renderOccultTab(snap) {
+  const rawCults = Array.isArray(snap.cu) ? snap.cu.filter(c => c.act > 0) : [];
+  const cults = rawCults.filter(c => {
+    if (state.cultFilter === 'active') return c.act === 1;
+    if (state.cultFilter === 'extinct') return c.act === 2;
+    return true;
+  });
+  const grid = document.getElementById('grimoireGrid');
+  if (cults.length === 0) {
+    grid.innerHTML = '<div class="empty-note">No cults match the current filter. Emergent apophenia sects will manifest here.</div>';
+    return;
+  }
+
+  grid.innerHTML = cults.map(c => {
+    const isExt = c.act === 2;
+    const isHeresy = (c.mf & 1) !== 0;
+    const isSync = (c.mf & 2) !== 0;
+    const isRev = (c.mf & 4) !== 0;
+    const badges = [
+      isExt ? '<span class="badge red">EXTINCT (REVIVABLE)</span>' : '<span class="badge green">ACTIVE</span>'
+    ];
+    if (c.pid === 255 || c.pid == null) badges.push('<span class="badge">ROOT</span>');
+    else badges.push(`<span class="badge amber">SCHISM &lt; #${c.pid}</span>`);
+    if (isHeresy) badges.push('<span class="badge red">HERETICAL INV</span>');
+    if (isSync) badges.push(`<span class="badge purple">SYNCRETIC (#${c.pid}+#${c.pbid})</span>`);
+    if (isRev) badges.push('<span class="badge cyan">REVIVED</span>');
+
+    const eff = Math.max(-100, Math.min(100, Number(c.eff) || 0));
+    const effW = Math.abs(eff) / 2;
+    const effL = eff >= 0 ? 50 : 50 - effW;
+    const effCol = eff >= 0 ? 'var(--green)' : 'var(--red)';
+    const isHmActive = state.heatmapCultId === c.id;
+
+    return `
+      <div class="cult-card ${isExt ? 'extinct' : ''}">
+        <div class="cult-top">
+          <div class="cult-sigil-frame">
+            <canvas id="grimSig-${c.id}" width="63" height="63"></canvas>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;">
+              <strong style="color:${isHeresy ? 'var(--red)' : 'var(--purple)'};font-size:12px;">#${c.id} ${escHtml(c.nm || 'Unnamed Cult')}</strong>
+              <span class="badge">${c.adh || 0} adh</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:3px;margin:4px 0;">${badges.join('')}</div>
+            <div style="font-size:10px;color:var(--muted);">
+              Origin: S${c.sec} (${c.x || 0},${c.y || 0}) &bull; Cyc ${c.cyc || 0} &bull; Seed ${fmtHex32(c.seed || 0)}
+            </div>
+            <div style="font-size:10px;color:var(--amber);margin-top:2px;">
+              Apophenia: ${TRIGGERS[c.trig] || 'None'} (Outcome ${c.out > 0 ? '+' + c.out : (c.out || 0)})
+            </div>
+          </div>
+        </div>
+        <div class="axes-tbl">
+          <div class="axis-item"><span class="ak">A: Cosmology</span><span class="av">${COSMOLOGIES[c.cos] || '?'}</span></div>
+          <div class="axis-item"><span class="ak">B: Ritual</span><span class="av">${RITUALS[c.rit] || '?'}</span></div>
+          <div class="axis-item"><span class="ak">C: Taboo</span><span class="av">${TABOOS[c.tab] || '?'}</span></div>
+          <div class="axis-item"><span class="ak">D: Gematria</span><span class="av">${GEM_RULES[c.gr] || '?'} (M=${c.gm}, K=${c.gk})</span></div>
+          <div class="axis-item"><span class="ak">E: Practice</span><span class="av">${PRACTICES[c.pr] || '?'}</span></div>
+          <div class="axis-item"><span class="ak">F: Eschatology</span><span class="av">${ESCHATOLOGIES[c.esc] || '?'} (${c.ep || 0}%)</span></div>
+        </div>
+        <div>
+          <div class="gene-row" style="grid-template-columns:92px 1fr 34px;">
+            <span style="color:var(--muted);">Eschatology</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${c.ep || 0}%;background:var(--purple);"></div></div>
+            <span style="text-align:right;">${c.ep || 0}%</span>
+          </div>
+          <div class="gene-row" style="grid-template-columns:92px 1fr 34px;">
+            <span style="color:var(--muted);">Efficacy</span>
+            <div class="bar-bi"><div class="bar-bi-fill" style="left:${effL}%;width:${effW}%;background:${effCol};"></div></div>
+            <span style="text-align:right;color:${effCol};">${eff > 0 ? '+' + eff : eff}</span>
+          </div>
+          <div class="gene-row" style="grid-template-columns:92px 1fr 34px;">
+            <span style="color:var(--muted);">Cohesion</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${c.coh || 0}%;background:var(--cyan);"></div></div>
+            <span style="text-align:right;">${c.coh || 0}%</span>
+          </div>
+          <div class="gene-row" style="grid-template-columns:92px 1fr 34px;">
+            <span style="color:var(--muted);">Belief Press.</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${c.bp || 0}%;background:var(--amber);"></div></div>
+            <span style="text-align:right;">${c.bp || 0}%</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:6px;">
+          <button data-hm-cult="${c.id}" class="${isHmActive ? 'active' : ''}">${isHmActive ? 'Heatmap Active' : 'Gematria Heatmap'}</button>
+          <button data-bcast-cult="${c.id}" class="accent-purple">Broadcast Sigil</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Render live 9x9 bit-identical procedural sigils into each Grimoire canvas
+  for (const c of cults) {
+    const cv = document.getElementById(`grimSig-${c.id}`);
+    if (cv) {
+      const isHeresy = (c.mf & 1) !== 0;
+      renderSigilCanvas(cv, c.seed, isHeresy, c.seedb || 0, isHeresy ? '#f07178' : '#c792ea', '#0b0d10');
+    }
+  }
+
+  grid.querySelectorAll('button[data-hm-cult]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cid = Number(btn.dataset.hmCult);
+      state.heatmapCultId = (state.heatmapCultId === cid) ? -1 : cid;
+      document.getElementById('gematriaSelect').value = String(state.heatmapCultId);
+      renderSectorCanvas();
+      renderOccultTab(state.snap);
+      if (state.heatmapCultId >= 0) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Gematria heatmap enabled for Cult #${cid}.`, 'ok');
+      }
+    });
+  });
+
+  grid.querySelectorAll('button[data-bcast-cult]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cid = Number(btn.dataset.bcastCult);
+      const secId = state.snap && state.snap.hdr ? Number(state.snap.hdr.act) : 4;
+      sendCmd(CMD.EMIT_SIGNAL, { sec: secId, x: 10, y: 6, a0: 0x80 | (cid & 0x7F) });
+      showToast(`Broadcast Cult #${cid} Sigil into Sector ${secId}.`, 'ok');
+    });
+  });
+}
+
+function renderChroniclesTab(snap) {
+  const ch = Array.isArray(snap.ch) ? snap.ch : [];
+  const q = state.chronQuery.trim().toLowerCase();
+  const filtered = ch.filter(e => {
+    if (state.chronCat >= 0 && Number(e.cat) !== state.chronCat) return false;
+    if (q && !(String(e.txt || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const log = document.getElementById('chronLog');
+  if (filtered.length === 0) {
+    log.innerHTML = '<div class="empty-note">No chronicle records match the active filter.</div>';
+    return;
+  }
+  log.innerHTML = filtered.map(e => {
+    const cat = Math.max(0, Math.min(6, Number(e.cat) || 0));
+    return `
+      <div class="chron-line">
+        <span style="color:var(--dim);">Cyc ${e.cyc || 0}</span>
+        <span style="color:var(--cyan);">S${e.sec != null ? e.sec : '?'}</span>
+        <span class="chron-cat-col" style="color:${CHRON_COLORS[cat]};text-transform:uppercase;font-size:10px;">${CHRON_CATS[cat]}</span>
+        <span>${escHtml(e.txt || '')}</span>
+      </div>`;
+  }).join('');
+}
+
+/* ============================================================================
+ * 12. Saves, Timelines, Custom Palette Modding & Device Config
+ * ========================================================================== */
+async function refreshSlots() {
+  const data = await apiJson('/api/slots', { cache: 'no-store' });
+  const body = document.getElementById('slotsTableBody');
+  const slots = data && Array.isArray(data.slots) ? data.slots : [];
+  if (slots.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" style="color:var(--dim);">No saved slots found on LittleFS or MicroSD.</td></tr>';
+    return;
+  }
+  body.innerHTML = slots.map(sl => {
+    const isSd = String(sl.src || '').toUpperCase().includes('SD');
+    const nm = escHtml(sl.name || '');
+    return `
+      <tr>
+        <td class="left"><strong>${nm}</strong></td>
+        <td><span class="badge ${isSd ? 'green' : 'cyan'}">${isSd ? 'SD' : 'LFS'}</span></td>
+        <td>${sl.cycle != null ? sl.cycle : '--'}</td>
+        <td>${sl.size != null ? Math.round(sl.size / 1024) + ' KB' : '--'}</td>
+        <td>
+          <button data-sl-load="${nm}" class="accent-amber" style="padding:2px 5px;">Load</button>
+          <button data-sl-ren="${nm}" style="padding:2px 5px;">Ren</button>
+          <button data-sl-del="${nm}" class="accent-red" style="padding:2px 5px;">Del</button>
+        </td>
+      </tr>`;
+  }).join('');
+
+  body.querySelectorAll('button[data-sl-load]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const name = btn.dataset.slLoad;
+      if (!confirm(`Load save slot "${name}"?\nLoading an older cycle triggers NVS cross-timeline memory.`)) return;
+      const r = await apiJson('/api/slots/load', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      if (r) { showToast(`Loaded slot "${name}".`, 'ok'); fetchStateOnce(); }
+    });
+  });
+
+  body.querySelectorAll('button[data-sl-ren]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const oldName = btn.dataset.slRen;
+      const newName = prompt(`Rename slot "${oldName}" to:`, oldName);
+      if (!newName || newName.trim() === '' || newName.trim() === oldName) return;
+      const r = await apiJson('/api/slots/rename', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ old: oldName, new: newName.trim() })
+      });
+      if (r) { showToast(`Renamed "${oldName}" to "${newName.trim()}".`, 'ok'); refreshSlots(); }
+    });
+  });
+
+  body.querySelectorAll('button[data-sl-del]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const name = btn.dataset.slDel;
+      if (!confirm(`Delete save slot "${name}"?`)) return;
+      const r = await apiJson('/api/slots/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      if (r) { showToast(`Deleted slot "${name}".`, 'warn'); refreshSlots(); }
+    });
+  });
+}
+
+function buildPalettePickers() {
+  const b = Number(document.getElementById('palBiomeSel').value) || 0;
+  const cols = state.palettes[b] || DEFAULT_PALETTES[0];
+  const wrap = document.getElementById('palettePickers');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const row = document.createElement('label');
+    row.className = 'pal-swatch';
+    const inp = document.createElement('input');
+    inp.type = 'color';
+    inp.value = cols[i] || '#000000';
+    inp.dataset.idx = String(i);
+    inp.addEventListener('input', () => {
+      state.palettes[b][i] = inp.value;
+      renderSectorCanvas();
+    });
+    const lbl = document.createElement('span');
+    lbl.textContent = PALETTE_LABELS[i];
+    row.appendChild(inp);
+    row.appendChild(lbl);
+    wrap.appendChild(row);
+  }
+}
+
+function parsePaletteJsonIntoEditor(rawText) {
+  try {
+    const parsed = JSON.parse(rawText);
+    let biome = Number(document.getElementById('palBiomeSel').value) || 0;
+    let colors = null;
+    if (Array.isArray(parsed)) {
+      colors = parsed;
+    } else if (parsed && Array.isArray(parsed.colors)) {
+      if (typeof parsed.biome === 'number' && parsed.biome >= 0 && parsed.biome < 5) {
+        biome = parsed.biome;
+        document.getElementById('palBiomeSel').value = String(biome);
+      }
+      colors = parsed.colors;
+    }
+    if (!colors || colors.length !== 16) {
+      showToast('Palette JSON must contain exactly 16 #RRGGBB hex colors.', 'err');
+      return;
+    }
+    for (let i = 0; i < 16; i++) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(String(colors[i]))) {
+        showToast(`Invalid hex color at index ${i}: ${colors[i]}`, 'err');
+        return;
+      }
+    }
+    state.palettes[biome] = colors.map(c => c.toLowerCase());
+    buildPalettePickers();
+    renderSectorCanvas();
+    showToast(`Loaded 16 colors into ${BIOMES[biome]} preview.`, 'ok');
+  } catch (e) {
+    showToast('Invalid JSON palette: ' + e.message, 'err');
+  }
+}
+
+async function loadDeviceConfig() {
+  const cfg = await apiJson('/api/config', { cache: 'no-store' });
+  if (!cfg) return;
+  document.getElementById('cfgSsid').value = cfg.ssid || '';
+  document.getElementById('cfgPass').value = '';
+  document.getElementById('cfgIdle').value = cfg.idle != null ? cfg.idle : 180;
+  const br = Math.max(16, Math.min(255, Number(cfg.bright) || 200));
+  document.getElementById('cfgBright').value = String(br);
+  document.getElementById('cfgBrightVal').textContent = String(br);
+  document.getElementById('cfgInv').checked = !!cfg.inv;
+}
+
+/* ============================================================================
+ * 13. Event Wiring & Bootstrap
+ * ========================================================================== */
+function wireEvents() {
+  // Chronometer popover click toggle (hover handled via CSS)
+  const chronoWrap = document.getElementById('chronoWrap');
+  document.getElementById('chronoTrigger').addEventListener('click', (e) => {
+    e.stopPropagation();
+    chronoWrap.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!chronoWrap.contains(e.target)) chronoWrap.classList.remove('open');
+  });
+
+  // Time scale buttons
+  document.querySelectorAll('#speedBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const spd = Number(btn.dataset.spd);
+      sendCmd(CMD.SET_TIME_SCALE, { a0: spd });
+      showToast(spd === 0 ? 'Simulation paused.' : `Time scale set to ${spd}x.`, 'ok');
+    });
+  });
+
+  // Remote Screen Sleep toggle
+  const sleepBtn = document.getElementById('sleepBtn');
+  sleepBtn.addEventListener('click', () => {
+    state.screenSleeping = !state.screenSleeping;
+    sleepBtn.textContent = state.screenSleeping ? 'WAKE TFT' : 'SLEEP TFT';
+    sleepBtn.classList.toggle('active', state.screenSleeping);
+    sendCmd(CMD.FORCE_SLEEP, { a0: 2 });
+    showToast('Toggled CYD display sleep state.', 'ok');
+  });
+
+  // Gematria heatmap selector & Grid toggle
+  document.getElementById('gematriaSelect').addEventListener('change', (e) => {
+    state.heatmapCultId = Number(e.target.value);
+    renderSectorCanvas();
+    if (state.activeTab === 'occult' && state.snap) renderOccultTab(state.snap);
+  });
+  const gridBtn = document.getElementById('gridToggleBtn');
+  gridBtn.addEventListener('click', () => {
+    state.showGrid = !state.showGrid;
+    gridBtn.classList.toggle('active', state.showGrid);
+    renderSectorCanvas();
+  });
+
+  // Zoom In / Zoom Out / Reset buttons
+  document.getElementById('zoomInBtn').addEventListener('click', () => setCanvasZoom(state.zoom + 0.5));
+  document.getElementById('zoomOutBtn').addEventListener('click', () => setCanvasZoom(state.zoom - 0.5));
+  document.getElementById('zoomResetBtn').addEventListener('click', () => {
+    state.panX = 0;
+    state.panY = 0;
+    setCanvasZoom(1);
+  });
+
+  // Sector canvas mouse interaction (Zoom wheel, drag-to-pan, hover & click)
+  const canvas = document.getElementById('sectorCanvas');
+  canvas.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    const delta = ev.deltaY < 0 ? 0.25 : -0.25;
+    setCanvasZoom(state.zoom + delta);
+  }, { passive: false });
+
+  canvas.addEventListener('mousedown', (ev) => {
+    if (state.zoom <= 1) return;
+    state.dragging = true;
+    state.dragMoved = false;
+    state.dragStartX = ev.clientX;
+    state.dragStartY = ev.clientY;
+    state.dragPanX0 = state.panX;
+    state.dragPanY0 = state.panY;
+    canvas.style.cursor = 'grabbing';
+  });
+  window.addEventListener('mouseup', () => {
+    if (state.dragging) {
+      state.dragging = false;
+      canvas.style.cursor = state.zoom > 1 ? 'grab' : 'crosshair';
+    }
+  });
+  canvas.addEventListener('mousemove', (ev) => {
+    if (state.dragging) {
+      const rect = canvas.getBoundingClientRect();
+      const dx = (ev.clientX - state.dragStartX) * (400 / rect.width);
+      const dy = (ev.clientY - state.dragStartY) * (260 / rect.height);
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) state.dragMoved = true;
+      state.panX = state.dragPanX0 + dx;
+      state.panY = state.dragPanY0 + dy;
+      clampCanvasPan();
+      renderSectorCanvas();
+      return;
+    }
+    const pos = getCanvasTileFromEvent(ev);
+    if (!pos && !state.hoverTile) return;
+    if (!pos || !state.hoverTile || pos.x !== state.hoverTile.x || pos.y !== state.hoverTile.y) {
+      state.hoverTile = pos;
+      updateHoverReadout();
+      renderSectorCanvas();
+    }
+  });
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverTile = null;
+    updateHoverReadout();
+    renderSectorCanvas();
+  });
+  canvas.addEventListener('click', handleCanvasClick);
+
+  // God-tool selector (Observe + God Act rows)
+  document.querySelectorAll('#toolModeBtns button[data-tool]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeTool = btn.dataset.tool;
+      document.querySelectorAll('#toolModeBtns button[data-tool]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // Quick broadcast center
+  document.getElementById('quickBroadcastBtn').addEventListener('click', () => {
+    const secId = state.snap && state.snap.hdr ? Number(state.snap.hdr.act) : 4;
+    const sigVal = Number(document.getElementById('signalChoiceSel').value) || 0;
+    sendCmd(CMD.EMIT_SIGNAL, { sec: secId, x: 10, y: 6, a0: sigVal });
+    showToast(`Broadcasted signal into Sector ${secId}.`, 'ok');
+  });
+
+  // Weather triggers
+  document.querySelectorAll('button[data-wx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const wx = Number(btn.dataset.wx) || 0;
+      const secId = state.snap && state.snap.hdr ? Number(state.snap.hdr.act) : 4;
+      sendCmd(CMD.TRIGGER_WEATHER, { sec: secId, a0: wx });
+      showToast(`Triggered ${WEATHERS[wx]} weather in Sector ${secId}.`, 'ok');
+    });
+  });
+
+  // Main Deep Anthropology Tabs
+  document.querySelectorAll('#mainTabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeTab = btn.dataset.tab;
+      document.querySelectorAll('#mainTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + state.activeTab));
+      if (state.snap) renderActiveTab(state.snap);
+      if (state.activeTab === 'saves') {
+        refreshSlots();
+        loadDeviceConfig();
+      }
+    });
+  });
+
+  // Cult filter buttons
+  document.querySelectorAll('#cultFilterBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.cultFilter = btn.dataset.cf;
+      document.querySelectorAll('#cultFilterBtns button').forEach(b => b.classList.toggle('active', b === btn));
+      if (state.snap) renderOccultTab(state.snap);
+    });
+  });
+
+  // Chronicle category filter & search
+  document.querySelectorAll('#chronCatBtns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.chronCat = Number(btn.dataset.cat);
+      document.querySelectorAll('#chronCatBtns button').forEach(b => b.classList.toggle('active', b === btn));
+      if (state.snap) renderChroniclesTab(state.snap);
+    });
+  });
+  document.getElementById('chronSearch').addEventListener('input', (e) => {
+    state.chronQuery = e.target.value;
+    if (state.snap) renderChroniclesTab(state.snap);
+  });
+
+  // Save Slots & Quick Saves
+  document.getElementById('refreshSlotsBtn').addEventListener('click', refreshSlots);
+  document.getElementById('saveSlotBtn').addEventListener('click', async () => {
+    const name = document.getElementById('newSlotName').value.trim();
+    if (!name) { showToast('Enter a save slot name first.', 'warn'); return; }
+    const r = await apiJson('/api/slots/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    });
+    if (r) {
+      document.getElementById('newSlotName').value = '';
+      showToast(`Saved slot "${name}".`, 'ok');
+      refreshSlots();
+    }
+  });
+  document.querySelectorAll('button[data-qsave]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const slot = Number(btn.dataset.qsave);
+      sendCmd(CMD.QUICK_SAVE, { a0: slot });
+      showToast(`Saved Quick Slot ${slot}.`, 'ok');
+    });
+  });
+  document.querySelectorAll('button[data-qload]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const slot = Number(btn.dataset.qload);
+      if (!confirm(`Load Quick Slot ${slot}? Rewinding triggers NVS cross-timeline memory.`)) return;
+      sendCmd(CMD.QUICK_LOAD, { a0: slot });
+      showToast(`Loading Quick Slot ${slot}...`, 'warn');
+    });
+  });
+
+  // Import Timeline JSON
+  document.getElementById('importTimelineBtn').addEventListener('click', async () => {
+    const fileInput = document.getElementById('importFileInput');
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) { showToast('Select a .json timeline file first.', 'warn'); return; }
+    if (!confirm('Import timeline JSON? Rewinding to an earlier cycle triggers NVS Deja Vu memory.')) return;
+    const raw = await file.text();
+    const r = await apiJson('/api/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: raw
+    });
+    if (r) {
+      showToast('Timeline imported successfully.', 'ok');
+      fetchStateOnce();
+    }
+  });
+
+  // Soft Reset & True Hardware Wipe
+  document.getElementById('softResetBtn').addEventListener('click', async () => {
+    if (!confirm('Soft Reset World?\nStarts a new seed while preserving NVS meta-memory (rewinds, ghost ruins, reputation).')) return;
+    const r = await apiJson('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'soft' })
+    });
+    if (r) { showToast('World soft-reset initiated.', 'warn'); fetchStateOnce(); }
+  });
+
+  const wipeInp = document.getElementById('hardWipeConfirm');
+  const wipeBtn = document.getElementById('hardWipeBtn');
+  wipeInp.addEventListener('input', () => {
+    wipeBtn.disabled = wipeInp.value.trim() !== 'WIPE';
+  });
+  wipeBtn.addEventListener('click', async () => {
+    if (wipeInp.value.trim() !== 'WIPE') return;
+    if (!confirm('FINAL CONFIRMATION: Erase current world, all LittleFS saves, and all NVS meta-memory permanently?')) return;
+    const r = await apiJson('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'hard' })
+    });
+    if (r) {
+      wipeInp.value = '';
+      wipeBtn.disabled = true;
+      showToast('True Hardware Wipe executed.', 'err');
+      fetchStateOnce();
+      refreshSlots();
+    }
+  });
+
+  // Custom Palette Modding
+  document.getElementById('palBiomeSel').addEventListener('change', buildPalettePickers);
+  document.getElementById('palResetBtn').addEventListener('click', () => {
+    const b = Number(document.getElementById('palBiomeSel').value) || 0;
+    state.palettes[b] = DEFAULT_PALETTES[b].slice();
+    buildPalettePickers();
+    renderSectorCanvas();
+    showToast(`Reset ${BIOMES[b]} palette to defaults.`, 'ok');
+  });
+  document.getElementById('palParseJsonBtn').addEventListener('click', () => {
+    const txt = document.getElementById('palJsonText').value.trim();
+    if (!txt) { showToast('Paste a 16-color JSON palette first.', 'warn'); return; }
+    parsePaletteJsonIntoEditor(txt);
+  });
+  document.getElementById('palJsonFile').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const txt = await f.text();
+    document.getElementById('palJsonText').value = txt;
+    parsePaletteJsonIntoEditor(txt);
+  });
+  document.getElementById('palApplyBtn').addEventListener('click', async () => {
+    const b = Number(document.getElementById('palBiomeSel').value) || 0;
+    const colors = state.palettes[b];
+    const r = await apiJson('/api/palette', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: b, colors })
+    });
+    if (r) showToast(`Applied custom ${BIOMES[b]} palette to CYD.`, 'ok');
+  });
+
+  // Device Config
+  document.getElementById('reloadCfgBtn').addEventListener('click', loadDeviceConfig);
+  document.getElementById('togglePassBtn').addEventListener('click', (e) => {
+    const inp = document.getElementById('cfgPass');
+    const isPw = inp.type === 'password';
+    inp.type = isPw ? 'text' : 'password';
+    e.target.textContent = isPw ? 'Hide' : 'Show';
+  });
+  document.getElementById('cfgBright').addEventListener('input', (e) => {
+    document.getElementById('cfgBrightVal').textContent = e.target.value;
+  });
+  document.getElementById('saveCfgBtn').addEventListener('click', async () => {
+    const payload = {
+      ssid: document.getElementById('cfgSsid').value.trim(),
+      pass: document.getElementById('cfgPass').value,
+      idle: Math.max(0, Number(document.getElementById('cfgIdle').value) || 0),
+      bright: Math.max(16, Math.min(255, Number(document.getElementById('cfgBright').value) || 200)),
+      inv: document.getElementById('cfgInv').checked ? 1 : 0
+    };
+    const r = await apiJson('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (r) showToast('Device configuration saved and applied.', 'ok');
+  });
+}
+
+function bootstrap() {
+  initWorldMapSkeleton();
+  buildPalettePickers();
+  wireEvents();
+
+  // Initial fetch + WS connection + polling fallback
+  fetchStateOnce();
+  connectWs();
+  state.pollTimer = setInterval(() => {
+    if (!state.wsLive) fetchStateOnce();
+  }, 2200);
+
+  // Live 1s Chronometer ticking
+  setInterval(updateChronometerTick, 1000);
+
+  // Subtle ambient animation tick for water/anomalies on canvas (~4 Hz)
+  setInterval(() => {
+    state.animFrame = (state.animFrame + 1) & 0xFFFF;
+    if (state.snap && state.snap.act_sec) renderSectorCanvas();
+  }, 250);
+}
+
+bootstrap();
+</script>
+</body>
+</html>

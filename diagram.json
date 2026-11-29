@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "author": "NULLGARDEN",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": -120,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd",
+      "top": -40,
+      "left": 140,
+      "rotate": 90,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-microsd-card",
+      "id": "sd",
+      "top": 240,
+      "left": -140,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr",
+      "top": 240,
+      "left": 140,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-rgb-led",
+      "id": "rgb",
+      "top": 240,
+      "left": 340,
+      "attrs": { "common": "anode" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_boot",
+      "top": 240,
+      "left": 20,
+      "attrs": { "color": "blue", "label": "BOOT" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "esp:3V3",   "lcd:VCC",  "red",    [ "v0" ] ],
+    [ "esp:GND.1", "lcd:GND",  "black",  [ "v0" ] ],
+    [ "esp:15",    "lcd:CS",   "yellow", [ "v0" ] ],
+    [ "esp:3V3",   "lcd:RST",  "red",    [ "v0" ] ],
+    [ "esp:2",     "lcd:D/C",  "green",  [ "v0" ] ],
+    [ "esp:13",    "lcd:MOSI", "blue",   [ "v0" ] ],
+    [ "esp:14",    "lcd:SCK",  "orange", [ "v0" ] ],
+    [ "esp:21",    "lcd:LED",  "white",  [ "v0" ] ],
+    [ "esp:12",    "lcd:MISO", "gray",   [ "v0" ] ],
+
+    [ "esp:3V3",   "sd:VCC",   "red",    [ "v0" ] ],
+    [ "esp:GND.2", "sd:GND",   "black",  [ "v0" ] ],
+    [ "esp:5",     "sd:CS",    "yellow", [ "v0" ] ],
+    [ "esp:18",    "sd:SCK",   "orange", [ "v0" ] ],
+    [ "esp:23",    "sd:DI",    "blue",   [ "v0" ] ],
+    [ "esp:19",    "sd:DO",    "gray",   [ "v0" ] ],
+
+    [ "esp:3V3",   "ldr:VCC",  "red",    [ "v0" ] ],
+    [ "esp:GND.2", "ldr:GND",  "black",  [ "v0" ] ],
+    [ "esp:34",    "ldr:AO",   "purple", [ "v0" ] ],
+
+    [ "esp:3V3",   "rgb:COM",  "red",    [ "v0" ] ],
+    [ "esp:4",     "rgb:R",    "red",    [ "v0" ] ],
+    [ "esp:16",    "rgb:G",    "green",  [ "v0" ] ],
+    [ "esp:17",    "rgb:B",    "blue",   [ "v0" ] ],
+
+    [ "esp:0",     "btn_boot:1.l", "cyan",  [ "v0" ] ],
+    [ "esp:GND.3", "btn_boot:2.l", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}
