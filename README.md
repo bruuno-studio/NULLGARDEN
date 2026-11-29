@@ -69,90 +69,70 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 
 ```mermaid
 flowchart TD
-    %%========================================================
-    %% 1️⃣ Core separation
-    %%========================================================
-    subgraph Core0[Core 0 – SimAndNetTask]
+    subgraph Core0[Core0 SimAndNetTask]
         direction TB
-        SimEngine[Simulation Engine<br/>World tick, AI, physics] 
-        Grid[9‑Sector Grid (S0‑S8)] 
-        MacroSync[Macro‑Tick Synchronisation] 
-        Persistence[Persistence Layer<br/>LittleFS ↔ MicroSD ↔ NVS] 
-        WiFi[Wi‑Fi AP / WebSocket / REST API] 
+        SimEngine[Simulation Engine]
+        Grid[Grid]
+        MacroSync[MacroTick Sync]
+        Persistence[Persistence Layer]
+        WiFi[WiFi AP / WebSocket / REST API]
     end
 
-    subgraph Core1[Core 1 – RenderAndUITask]
+    subgraph Core1[Core1 RenderAndUITask]
         direction TB
-        Renderer[LovyanGFX DMA‑Strip Renderer] 
-        UIFlow[UI Loop<br/>Touch, Telemetry bar, Bottom dock] 
-        Anim[Animation Pipeline] 
-        Perf[Heap & FPS Monitor] 
+        Renderer[Renderer]
+        UIFlow[UI Loop]
+        Anim[Animation Pipeline]
+        Perf[Heap & FPS Monitor]
     end
 
-    %%========================================================
-    %% 2️⃣ World structure & entity lifecycle
-    %%========================================================
     subgraph World[World Structure & Lifecycle]
         direction TB
-        TileMap[Tile Map + Autotiling] 
-        DepthSort[Depth‑sorted structures & entities] 
-        Creatures[Creatures (creation → evolution → speciation → death/rebirth)] 
+        TileMap[Tile Map + Autotiling]
+        DepthSort[Depth Sorted Entities]
+        Creatures[Creatures]
     end
 
-    %%========================================================
-    %% 3️⃣ Subsystems (color‑coded)
-    %%========================================================
-    classDef tribe      fill:#4b5563,color:#fff,stroke:#9ca3af;
-    classDef resource   fill:#6b7280,color:#fff,stroke:#9ca3af;
-    classDef science    fill:#1e40af,color:#fff,stroke:#93c5fd;
-    classDef urban      fill:#2563eb,color:#fff,stroke:#bfdbfe;
-    classDef occult     fill:#7e22ce,color:#fff,stroke:#d8b4fe;
-    classDef observer   fill:#b45309,color:#fff,stroke:#fdba74;
-    classDef god        fill:#991b1b,color:#fff,stroke:#fca5a5;
-    classDef worldSys   fill:#1f2937,color:#fff,stroke:#6b7280;
+    classDef tribe fill:#4b5563,color:#fff,stroke:#9ca3af;
+    classDef resource fill:#6b7280,color:#fff,stroke:#9ca3af;
+    classDef science fill:#1e40af,color:#fff,stroke:#93c5fd;
+    classDef urban fill:#2563eb,color:#fff,stroke:#bfdbfe;
+    classDef occult fill:#7e22ce,color:#fff,stroke:#d8b4fe;
+    classDef observer fill:#b45309,color:#fff,stroke:#fdba74;
+    classDef god fill:#991b1b,color:#fff,stroke:#fca5a5;
+    classDef worldSys fill:#1f2937,color:#fff,stroke:#6b7280;
 
-    Tribes[Tribes & Diplomacy<br/>Population, morale, matrix, alliances, wars]:::tribe
-    Resources[Resource & Trade System<br/>Food, Stone, Metal, Alchemy, trade routes, smuggling]:::resource
-    Science[Proto‑Science & Material Alchemy<br/>Research tree, recipes, material synthesis]:::science
-    Urban[Urban Aesthetics & Memetic Fashion<br/>Buildings, monuments, fashion items, memetic spread]:::urban
-    Occult[Cyber‑Occult & Sigils<br/>Sigil pool, buffs/debuffs, hyperstition]:::occult
-    Observer[Observer Layer<br/>LDR monitoring, RGB‑LED semaphore, bezel awareness]:::observer
-    GodPower[God‑Power Controls<br/>Smite, spawn, global events, pause/resume]:::god
+    Tribes[Tribes]:::tribe
+    Resources[Resources]:::resource
+    Science[Science]:::science
+    Urban[Urban]:::urban
+    Occult[Occult]:::occult
+    Observer[Observer]:::observer
+    GodPower[GodPower]:::god
 
-    %%========================================================
-    %% 4️⃣ Persistence & networking
-    %%========================================================
     subgraph PersistenceAndNet[Persistence & Networking]
         direction TB
-        LittleFS[LittleFS (autosave, quick‑save slots)] 
-        MicroSD[MicroSD (snapshots, archives)] 
-        NVS[NVS Meta‑Memory (calibration, credentials, timeline memory)] 
-        AP[Wi‑Fi Access Point] 
-        WS[WebSocket stream] 
-        REST[REST API endpoints] 
+        LittleFS[LittleFS]
+        MicroSD[MicroSD]
+        NVS[NVS]
+        AP[Access Point]
+        WS[WebSocket]
+        REST[REST API]
     end
 
-    %%========================================================
-    %% 5️⃣ UI flow
-    %%========================================================
     subgraph UI[User Interface Flow]
         direction TB
-        TopBar[Top telemetry bar] 
-        Viewport[Viewport (20×13 tiles)] 
-        BottomDock[Bottom dock icons (EYE, DROP, SIG, EDIT, MAP, SYS)] 
-        Zoom[Zoom / Pan controls] 
+        TopBar[Top Bar]
+        Viewport[Viewport]
+        BottomDock[Bottom Dock]
+        Zoom[Zoom / Pan]
     end
 
-    %%========================================================
-    %% Connections – data & command flow
-    %%========================================================
-    %% Core0 ↔ Core1 feedback
-    UIFlow -->|UI actions (e.g. button press)| SimEngine
-    SimEngine -->|state updates (entity positions, events)| UIFlow
+    UIFlow -->|UI actions| SimEngine
+    SimEngine -->|state updates| UIFlow
     Renderer -->|frame rendering| UIFlow
-    UIFlow -->|input events (touch, zoom)| Renderer
+    UIFlow -->|input events| Renderer
 
-    %% World structure & subsystems
     SimEngine --> Grid
     Grid --> TileMap
     TileMap --> DepthSort
@@ -171,11 +151,9 @@ flowchart TD
     Urban --> Occult
     Occult --> Observer
 
-    %% God‑Power overrides
     GodPower --> SimEngine
     GodPower --> UIFlow
 
-    %% Persistence & networking
     SimEngine --> LittleFS
     SimEngine --> MicroSD
     SimEngine --> NVS
@@ -187,18 +165,15 @@ flowchart TD
     WS --> UIFlow
     REST --> UIFlow
 
-    %% UI components
     UIFlow --> TopBar
     UIFlow --> Viewport
     UIFlow --> BottomDock
     BottomDock --> Zoom
 
-    %% Performance monitoring
     Renderer --> Perf
     SimEngine --> Perf
 
-    %% Styling of groups
-    class Core0,Core1,World,UI,PersistenceAndNet,SimulationEngine worldSys
+    class Core0,Core1,World,UI,PersistenceAndNet,SimEngine worldSys
     class Tribes,Resources,Science,Urban,Occult,Observer,GodPower worldSys
 ```
 
