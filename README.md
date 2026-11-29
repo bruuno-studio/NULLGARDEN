@@ -320,6 +320,24 @@ When flashing a new firmware version, the **NVS block** is retained, so your sav
 
 ---
 
+## Philosophical Overview of the Simulation Algorithm
+
+NULLGARDEN is a tiny world that lives at the intersection of deterministic code and emergent chance.  
+At each simulation tick the engine walks through every *creature* and evaluates a small set of **rules**:
+
+1. **Life‑cycle** – an entity ages, consumes food, and may reproduce if enough resources are available.
+2. **Environment pressure** – the current LDR darkness, tile fertility, and nearby sigils modify birth‑rate and mutation chance.
+3. **Interaction** – creatures exchange resources, form alliances, or clash; the outcome updates the **diplomacy matrix** of the owning tribe.
+
+Spawning follows a weighted probability table driven by:
+
+- **Resource abundance** – more food → higher spawn weight.
+- **Sector activity** – the sector under the viewport receives a *macro‑tick boost*; off‑screen sectors tick slower, so life concentrates where the player looks.
+- **Sigil influence** – discovered sigils add modifiers (e.g., “growth”, “peace”) that shift the spawn distribution for that tribe.
+
+All parameters are configurable in `src/config.cpp` and can be tweaked on‑the‑fly via the **God‑Power** panel (`/api/cmd`).  
+The simulation is therefore a sandbox for philosophical experiments: the same deterministic rules can produce wildly different histories depending on light, player focus, and the random seed.
+
 ## Known Limitations & Future Work
 
 - **Audio ban** prohibits any sound feedback; future hardware revisions could add a visual‑only “buzzer” using the RGB LED.
