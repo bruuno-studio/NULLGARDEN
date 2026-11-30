@@ -4,20 +4,6 @@
 
 ---
 
-## Screenshots
-
-![Simulation Overview](assets/media_1795994081199_1a1bab75.jpg)
-*High‑level view of the 9‑sector world.*
-
-![UI Dashboard](assets/media_1795994091959_1d0fe1de.jpg)
-*Web dashboard showing live state and controls.*
-
-![Creature Detail](assets/media_1795994104232_142e5cd5.jpg)
-*Detail view of a creature and its attributes.*
-
-![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
-*Example of a cyber‑occult sigil.*
-
 ## Wiring Diagram (correct orientation)
 
 The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate reference.
@@ -81,6 +67,116 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 
 ---
 
+```mermaid
+flowchart TD
+    subgraph Core0[Core0 SimAndNetTask]
+        direction TB
+        SimEngine[Simulation Engine]
+        Grid[Grid]
+        MacroSync[MacroTick Sync]
+        Persistence[Persistence Layer]
+        WiFi[WiFi AP / WebSocket / REST API]
+    end
+
+    subgraph Core1[Core1 RenderAndUITask]
+        direction TB
+        Renderer[Renderer]
+        UIFlow[UI Loop]
+        Anim[Animation Pipeline]
+        Perf[Heap & FPS Monitor]
+    end
+
+    subgraph World[World Structure & Lifecycle]
+        direction TB
+        TileMap[Tile Map + Autotiling]
+        DepthSort[Depth Sorted Entities]
+        Creatures[Creatures]
+    end
+
+    classDef tribe fill:#4b5563,color:#fff,stroke:#9ca3af;
+    classDef resource fill:#6b7280,color:#fff,stroke:#9ca3af;
+    classDef science fill:#1e40af,color:#fff,stroke:#93c5fd;
+    classDef urban fill:#2563eb,color:#fff,stroke:#bfdbfe;
+    classDef occult fill:#7e22ce,color:#fff,stroke:#d8b4fe;
+    classDef observer fill:#b45309,color:#fff,stroke:#fdba74;
+    classDef god fill:#991b1b,color:#fff,stroke:#fca5a5;
+    classDef worldSys fill:#1f2937,color:#fff,stroke:#6b7280;
+
+    Tribes[Tribes]:::tribe
+    Resources[Resources]:::resource
+    Science[Science]:::science
+    Urban[Urban]:::urban
+    Occult[Occult]:::occult
+    Observer[Observer]:::observer
+    GodPower[GodPower]:::god
+
+    subgraph PersistenceAndNet[Persistence & Networking]
+        direction TB
+        LittleFS[LittleFS]
+        MicroSD[MicroSD]
+        NVS[NVS]
+        AP[Access Point]
+        WS[WebSocket]
+        REST[REST API]
+    end
+
+    subgraph UI[User Interface Flow]
+        direction TB
+        TopBar[Top Bar]
+        Viewport[Viewport]
+        BottomDock[Bottom Dock]
+        Zoom[Zoom / Pan]
+    end
+
+    UIFlow -->|UI actions| SimEngine
+    SimEngine -->|state updates| UIFlow
+    Renderer -->|frame rendering| UIFlow
+    UIFlow -->|input events| Renderer
+
+    SimEngine --> Grid
+    Grid --> TileMap
+    TileMap --> DepthSort
+    DepthSort --> Creatures
+
+    Creatures --> Tribes
+    Creatures --> Resources
+    Creatures --> Science
+    Creatures --> Urban
+    Creatures --> Occult
+    Creatures --> Observer
+
+    Tribes --> Resources
+    Resources --> Science
+    Science --> Urban
+    Urban --> Occult
+    Occult --> Observer
+
+    GodPower --> SimEngine
+    GodPower --> UIFlow
+
+    SimEngine --> LittleFS
+    SimEngine --> MicroSD
+    SimEngine --> NVS
+    LittleFS --> AP
+    MicroSD --> AP
+    NVS --> AP
+    AP --> WS
+    AP --> REST
+    WS --> UIFlow
+    REST --> UIFlow
+
+    UIFlow --> TopBar
+    UIFlow --> Viewport
+    UIFlow --> BottomDock
+    BottomDock --> Zoom
+
+    Renderer --> Perf
+    SimEngine --> Perf
+
+    class Core0,Core1,World,UI,PersistenceAndNet,SimEngine worldSys
+    class Tribes,Resources,Science,Urban,Occult,Observer,GodPower worldSys
+```
+
 ## Quick Start (Build & Flash)
 
 1. **Install prerequisites**
@@ -111,7 +207,18 @@ The device boots into a vibrant 16‑bit pixel‑art world divided into nine sec
 ## Hardware Setup
 
 | Component | Pin | Description |
-|---
+|-----------|-----|-------------|
+| **Display (ILI9341 / ST7789)** | SPI: MOSI=23, MISO=19, SCLK=18, CS=5, DC=2, RESET=4 | 320×240, 16‑bit colour via LovyanGFX. |
+| **Touch (XPT2046)** | SPI2: MOSI=32, MISO=39, SCLK=25, CS=33, IRQ=36 | Calibrated 4‑corner routine persisted in NVS. |
+| **Backlight PWM** | GPIO 21 | Auto‑dim, shuts‑off after idle timeout. |
+| **LDR (Ambient Light)** | GPIO 34 (ADC1‑6) | Smoothed moving average, drives palette swaps. |
+| **RGB LED (Active‑LOW)** | R = GPIO 4, G = GPIO 16, B = GPIO 17 | Semaphore signalling in darkness. |
+| **MicroSD (VSPI)** | MOSI=15, MISO=2, SCLK=14, CS=13 | Unlimited save slots, snapshots. |
+| **Power** | 5 V via USB‑C or micro‑USB | No audio hardware is used. |
+
+> **NOTE**: The board has both a **USB‑C** and a **micro‑USB** connector. Either can be used for power and flashing.
+
+---
 
 ## Configuration
 
@@ -136,7 +243,17 @@ The built‑in web server runs on core 0 and serves two main resources:
 ### Important End‑points
 
 | Method | Path | Description |
-|---
+|--------|------|-------------|
+| `GET` | `/api/state` | Returns the full world state (JSON). |
+| `GET` | `/api/tribes` | List of tribes with diplomacy scores. |
+| `POST` | `/api/cmd` | Execute a **God‑Power** command. JSON body: `{ "cmd": "smite", "target": "tribe_id" }`. |
+| `GET` | `/api/logs` | Chronology of events (plain‑text). |
+| `GET` | `/api/config` | Current configuration (read‑only). |
+| `POST` | `/api/config` | Update mutable config (see above). |
+
+The WebSocket endpoint is at `ws://192.168.4.1/ws`. It streams incremental updates (tile changes, entity actions) at ~30 Hz.
+
+---
 
 ## Simulation Mechanics
 
@@ -249,3 +366,4 @@ This project is released under the **MIT License**. See the `LICENSE` file for d
 
 ---
 
+*Enjoy building your own tiny civilization on a cheap yellow display!*
