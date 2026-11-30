@@ -18,18 +18,6 @@
 ![Sigil Diagram](assets/media_1795994134575_583e13b9.png)
 *Example of a cyber‑occult sigil.*
 
-![New Image 1](assets/media_1795994651989_7653579a.jpg)
-*Description of new image 1.*
-
-![New Image 2](assets/media_1795994653709_38ee5e57.jpg)
-*Description of new image 2.*
-
-![New Image 3](assets/media_1795994654956_943f39de.jpg)
-*Description of new image 3.*
-
-![New Image 4](assets/media_1795994656060_1c94eecb.png)
-*Description of new image 4.*
-
 ## Wiring Diagram (correct orientation)
 
 The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate reference.
