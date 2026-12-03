@@ -4,9 +4,9 @@
 
 ---
 
-## Wiring Diagram (correct orientation)
+## Wiring Diagram 
 
-The wiring diagram for the ESP32‑CYD setup, now rotated upright for accurate reference.
+The wiring diagram for the ESP32‑CYD setup.
 
 ![Wiring diagram](wiring_diagram.png)
 
